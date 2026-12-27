@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261226-1" />
+  <link rel="stylesheet" href="styles.css?v=20261226-2" />
   <meta property="og:title" content="رويال سليب | مراتب فاخرة في مصر">
   <meta property="og:description" content="مراتب فاخرة بتصنيع مصري وجودة عالية. اطلب من الموقع بسهولة مع توصيل لكل المحافظات.">
   <meta property="og:type" content="website">
@@ -311,10 +311,17 @@
             </label>
             <select id="productSort" class="sort-select" aria-label="ترتيب المنتجات">
               <option value="featured">الترتيب: المميز</option>
+              <option value="newest">الأحدث</option>
               <option value="price_asc">السعر: الأقل للأعلى</option>
               <option value="price_desc">السعر: الأعلى للأقل</option>
               <option value="name">الاسم</option>
             </select>
+          </div>
+          <div class="products-advanced-filters">
+            <label class="price-filter-field"><span>السعر من</span><input id="priceMin" type="number" min="0" inputmode="numeric" placeholder="0" /></label>
+            <label class="price-filter-field"><span>إلى</span><input id="priceMax" type="number" min="0" inputmode="numeric" placeholder="أي سعر" /></label>
+            <label class="price-filter-field"><span>المقاس</span><select id="sizeFilter" class="sort-select"><option value="">كل المقاسات</option></select></label>
+            <button type="button" class="btn btn-light filter-reset-btn" id="resetFiltersBtn">مسح الفلاتر</button>
           </div>
         </div>
       </div>
@@ -792,8 +799,9 @@
       <div id="cartUpsell" style="padding:0 16px 8px;display:none"></div>
       <div class="cart-footer">
         <div class="cart-total-row" id="cartDiscountRow" style="display:none;color:#7a5a1f;font-size:13px"><span>خصم الباقة (10% على الملحقات)</span><span id="cartDiscountValue">- 0 ج.م</span></div>
+        <div class="cart-total-row" id="cartShippingRow" style="display:none;font-size:13px"><span id="cartShippingLabel">الشحن</span><span id="cartShippingValue">0 ج.م</span></div>
         <div class="cart-total-row">
-          <span>الإجمالي</span>
+          <span id="cartTotalLabel">الإجمالي</span>
           <span class="cart-total" id="cartTotal">0 ج.م</span>
         </div>
         <p class="cart-shipping-note" id="cartShippingNote">يتم تأكيد تفاصيل الشحن والدفع عند استلام الطلب.</p>
@@ -874,8 +882,9 @@
           <p class="checkout-summary-title">ملخص الطلب</p>
           <div id="checkoutSummaryItems" class="checkout-summary-items"></div>
           <div class="checkout-summary-total" id="checkoutDiscountRow" style="display:none;color:#7a5a1f;font-size:13px"><span>خصم الباقة</span><span id="checkoutDiscountValue">- 0 ج.م</span></div>
+          <div class="checkout-summary-total" id="checkoutShippingRow" style="display:none;font-size:13px"><span id="checkoutShippingLabel">الشحن</span><span id="checkoutShippingValue">0 ج.م</span></div>
           <div class="checkout-summary-total">
-            <span>الإجمالي</span>
+            <span id="checkoutSummaryTotalLabel">الإجمالي</span>
             <span id="checkoutSummaryTotal">0 ج.م</span>
           </div>
         </div>
@@ -953,6 +962,7 @@
   <div class="product-modal" id="productModal" aria-hidden="true">
     <div class="product-modal-dialog" role="dialog" aria-modal="true" aria-label="تفاصيل المنتج">
       <button class="product-modal-close" id="productModalClose" aria-label="إغلاق">×</button>
+      <button class="product-modal-share" id="productModalShare" type="button" aria-label="نسخ رابط المنتج" title="نسخ رابط المنتج">مشاركة الرابط</button>
       <div class="product-modal-grid">
         <div class="product-modal-media" id="productModalMedia"></div>
         <div class="product-modal-body" id="productModalBody"></div>
@@ -983,9 +993,9 @@
   }
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js?v=20261226-1"></script>
-  <script src="site-data.js?v=20261226-1"></script>
-  <script src="script.js?v=20261226-1"></script>
+  <script src="supabase-config.js?v=20261226-2"></script>
+  <script src="site-data.js?v=20261226-2"></script>
+  <script src="script.js?v=20261226-2"></script>
 </body>
 </html>
 

@@ -843,3 +843,19 @@ a.action-btn { display:inline-block; text-decoration:none; line-height:1.4; }
 .admin-email-chip button:hover { background:#E2D5D5; color:#A44B4B; }
 .admin-emails-add { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 .admin-emails-add .field-input { flex:1; min-width:220px; }
+
+/* Order status timeline + ready WhatsApp message */
+.order-timeline-block { margin:18px 0 14px; padding:14px; border:1px solid var(--line); border-radius:12px; background:#FAF8F5; }
+.order-timeline { display:flex; flex-wrap:wrap; gap:10px; align-items:stretch; }
+.order-timeline-step { display:flex; align-items:center; gap:8px; flex:1 1 160px; padding:8px 10px; border-radius:10px; background:#fff; border:1px solid var(--line); font-size:13px; }
+.order-timeline-step strong { display:block; color:var(--ink); }
+.order-timeline-step small { display:block; font-size:11px; color:var(--ink-muted); }
+.order-timeline-step .order-timeline-dot { width:24px; height:24px; border-radius:50%; background:#EFEAE2; color:#7A7066; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex:0 0 auto; }
+.order-timeline-step.done { border-color:#C9D9C0; }
+.order-timeline-step.done .order-timeline-dot { background:#E6F1E1; color:#3E7141; }
+.order-timeline-step.current { border-color:#C8A96A; background:#FCF8F0; }
+.order-timeline-step.current .order-timeline-dot { background:#C8A96A; color:#fff; }
+.order-timeline.is-cancelled { color:#A44B4B; font-weight:700; }
+.order-whatsapp-box { margin:0 0 14px; padding:14px; border:1px solid #D8E6D0; border-radius:12px; background:#F5FAF3; }
+.order-whatsapp-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+.order-whatsapp-box textarea { width:100%; resize:vertical; font-size:13px; }

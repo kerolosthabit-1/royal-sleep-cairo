@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=20261226-1" />
+  <link rel="stylesheet" href="admin.css?v=20261226-2" />
 </head>
 <body>
   <div class="admin-shell">
@@ -197,6 +197,15 @@
           <div class="toolbar-note" id="notificationsNote">تنبيهات الحالة تُولّد تلقائياً عند تغيير حالة الطلب.</div>
           <button class="btn btn-outline" id="sendNotificationsBtn">إرسال المعلّق الآن</button>
         </div>
+        <div class="settings-card" style="margin-bottom:16px">
+          <h2 class="settings-card-title">طلبات «أخبرني عند التوفر»</h2>
+          <div class="table-wrap" style="border:none;margin:0">
+            <table class="data-table">
+              <thead><tr><th>التاريخ</th><th>المنتج</th><th>المقاس</th><th>بيانات العميل</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+              <tbody id="stockNotificationsBody"><tr><td colspan="6" class="table-empty">لا توجد طلبات حتى الآن.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
         <div class="table-wrap">
           <table class="data-table">
             <thead><tr><th>التاريخ</th><th>القناة</th><th>المستلم</th><th>الرسالة</th><th>الحالة</th><th>إجراءات</th></tr></thead>
@@ -278,6 +287,17 @@
                 <span class="field-label">وصف الهيرو</span>
                 <textarea class="field-input field-textarea" name="hero_subtitle" rows="3"></textarea>
               </label>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h2 class="settings-card-title">الشحن حسب المحافظة</h2>
+            <p class="field-hint" style="margin:0 0 12px;color:#6c655c;font-size:12px;">اترك القيمة فارغة لتعطيل احتساب الشحن التلقائي (يظهر «يتم التأكيد»). الشحن المجاني يُطبّق تلقائياً عندما يصل إجمالي المنتجات إلى الحد.</p>
+            <div class="form-grid">
+              <label class="field"><span class="field-label">شحن القاهرة / الجيزة (ج.م)</span><input class="field-input" name="shipping_cairo_giza" type="number" min="0" step="1" placeholder="150" /></label>
+              <label class="field"><span class="field-label">شحن المحافظات القريبة (ج.م)</span><input class="field-input" name="shipping_near" type="number" min="0" step="1" placeholder="250" /></label>
+              <label class="field"><span class="field-label">شحن المحافظات الأخرى (ج.م)</span><input class="field-input" name="shipping_far" type="number" min="0" step="1" placeholder="350" /></label>
+              <label class="field"><span class="field-label">شحن مجاني عند إجمالي (ج.م) — فارغ = بدون</span><input class="field-input" name="shipping_free_over" type="number" min="0" step="1" placeholder="مثال: 20000" /></label>
             </div>
           </div>
 
@@ -505,7 +525,7 @@
   }
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js?v=20261226-1"></script>
-  <script src="admin.js?v=20261226-1"></script>
+  <script src="supabase-config.js?v=20261226-2"></script>
+  <script src="admin.js?v=20261226-2"></script>
 </body>
 </html>

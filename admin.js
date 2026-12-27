@@ -725,6 +725,49 @@ function openProductModal(productId = null) {
     updateOrdersBadge();
   }
 
+  const STATUS_MESSAGES = {
+    new:       'مرحباً {name}، استلمنا طلبك رقم {code} بنجاح. سنتواصل معك لتأكيد التفاصيل وموعد التوصيل.',
+    confirmed: 'مرحباً {name}، تم تأكيد طلبك رقم {code} وجاري تجهيزه. سنبلّغك فور خروجه للتوصيل.',
+    shipped:   'مرحباً {name}، تم شحن طلبك رقم {code} وهو في طريقه إليك{company}. يمكنك متابعة حالة الطلب من موقع رويال سليب.',
+    delivered: 'مرحباً {name}، تم تسليم طلبك رقم {code}. شكراً لتعاملك مع رويال سليب، نتمنى لك نوماً هنيئاً!',
+    cancelled: 'مرحباً {name}، تم إلغاء طلبك رقم {code}. تواصل معنا إذا كنت بحاجة إلى أي مساعدة.'
+  };
+  const TIMELINE_STEPS = [
+    { key: 'new', label: 'استلام الطلب' },
+    { key: 'confirmed', label: 'تأكيد وتجهيز' },
+    { key: 'shipped', label: 'الشحن والتوصيل' },
+    { key: 'delivered', label: 'تم التسليم' }
+  ];
+
+  function orderStatusMessage(o, status) {
+    const st = status || (o && o.status) || 'new';
+    let msg = STATUS_MESSAGES[st] || ('مرحباً ' + (o?.customer_name || '') + '، حالة طلبك رقم ' + orderCode(o?.id) + ' الآن: ' + statusLabel(st)[0] + '.');
+    const company = (o && o.shipping_company) ? ' عبر ' + o.shipping_company : '';
+    msg = msg.replace('{name}', (o && o.customer_name) || 'عميلنا العزيز')
+      .replace('{code}', orderCode(o && o.id))
+      .replace('{company}', company);
+    if (o && o.status_note && (o.status_note || '').trim()) msg += '\nملاحظة: ' + String(o.status_note).trim();
+    return msg;
+  }
+
+  function orderTimelineHtml(o) {
+    const hist = Array.isArray(o.status_history) ? o.status_history.filter(x => x && x.status) : [];
+    const map = {};
+    hist.forEach(h => { if (!map[h.status]) map[h.status] = h.at || null; });
+    if (!map[o.status]) map[o.status] = o.status_updated_at || o.created_at || null;
+    if (o.status === 'cancelled') {
+      const when = map.cancelled ? ' — ' + fmtDate(map.cancelled) : '';
+      return '<div class="order-timeline is-cancelled"><strong>تم إلغاء الطلب' + esc(when) + '</strong></div>';
+    }
+    const order = TIMELINE_STEPS.map(x => x.key);
+    const idx = Math.max(0, order.indexOf(o.status));
+    return '<div class="order-timeline">' + TIMELINE_STEPS.map((step, i) => {
+      const state = i < idx ? 'done' : (i === idx ? 'current' : 'pending');
+      const when = map[step.key] ? '<small>' + esc(fmtDate(map[step.key])) + '</small>' : '';
+      return '<div class="order-timeline-step ' + state + '"><span class="order-timeline-dot">' + (i < idx ? '✓' : String(i + 1)) + '</span><span><strong>' + esc(step.label) + '</strong>' + when + '</span></div>';
+    }).join('') + '</div>';
+  }
+
   function statusLabel(status) {
     const map = {
       new: ['جديد', 'badge-gold'],
@@ -915,6 +958,10 @@ function csvCell(v) {
             ${['confirmed','shipped','delivered'].map(s => '<button type="button" class="status-preset' + (o.status === s ? ' active' : '') + '" data-preset-status="' + s + '">' + esc(statusLabel(s)[0]) + '</button>').join('')}
           </div>
         </div>
+        <div style="grid-column: span 2;">
+          <p class="order-detail-label">الشحن المحسوب</p>
+          <p class="order-detail-value">${o.shipping_fee != null && Number(o.shipping_fee) > 0 ? esc(fmtMoney(o.shipping_fee)) + (o.shipping_label ? ' (' + esc(o.shipping_label) + ')' : '') : (o.shipping_label ? esc(o.shipping_label) : 'غير محدد / يُأكد هاتفياً')}</p>
+        </div>
         <div>
           <p class="order-detail-label">شركة الشحن</p>
           <input class="field-input" id="orderShippingCompany" value="${esc(o.shipping_company || '')}" placeholder="مثال: شركة النيل للشحن" />
@@ -933,11 +980,22 @@ function csvCell(v) {
         </div>
       </div>
       ${itemsHtml}
+      <div class="order-timeline-block">
+        <p class="order-detail-label">الخط الزمني للطلب</p>
+        ${orderTimelineHtml(o)}
+      </div>
+      <div class="order-whatsapp-box">
+        <div class="order-whatsapp-head">
+          <p class="order-detail-label">رسالة واتساب جاهزة حسب الحالة الحالية</p>
+          <button class="action-btn" id="copyStatusMsgBtn" type="button">نسخ الرسالة</button>
+        </div>
+        <textarea class="field-input" id="orderStatusWhatsappText" rows="3" readonly>${esc(orderStatusMessage(o, o.status))}</textarea>
+      </div>
       <div class="order-admin-actions">
         <button class="btn btn-primary" id="saveOrderDetailsBtn" type="button">حفظ التحديثات (تظهر للعميل)</button>
         <button class="btn btn-light" id="copyTrackLinkBtn" type="button">نسخ رابط تتبع الطلب</button>
         <a class="btn btn-light" id="whatsappCustomerBtn" target="_blank" rel="noopener"
-           href="${esc('https://wa.me/' + String(o.phone || '').replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent('مرحباً ' + (o.customer_name || '') + '، حالة طلبك رقم ' + orderCode(o.id) + ' الآن: ' + statusLabel(o.status)[0] + '. يمكنك متابعة الطلب من موقع رويال سليب.'))}">واتساب العميل</a>
+           href="${esc('https://wa.me/' + String(o.phone || '').replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(orderStatusMessage(o, o.status)))}">واتساب العميل</a>
         <button class="btn btn-danger-soft" id="deleteOrderBtn" type="button">حذف الطلب</button>
       </div>
       <div class="order-total-row">
@@ -946,19 +1004,33 @@ function csvCell(v) {
       </div>
     `;
 
+    function syncStatusWhatsapp(st) {
+      const text = orderStatusMessage(o, st);
+      const ta = $('orderStatusWhatsappText'); if (ta) ta.value = text;
+      const wa = $('whatsappCustomerBtn');
+      if (wa) wa.href = 'https://wa.me/' + String(o.phone || '').replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(text);
+    }
     const statusSel = $('orderStatusSelect');
     if (statusSel) {
       statusSel.addEventListener('change', async (e) => {
         const newStatus = e.target.value;
+        syncStatusWhatsapp(newStatus);
         await updateOrderStatus(o.id, newStatus);
         $$('[data-preset-status]').forEach(p => p.classList.toggle('active', p.getAttribute('data-preset-status') === newStatus));
       });
     }
+    const copyMsgBtn = $('copyStatusMsgBtn');
+    if (copyMsgBtn) copyMsgBtn.addEventListener('click', async () => {
+      const ta = $('orderStatusWhatsappText');
+      const ok = await copyToClipboard(ta ? ta.value : '');
+      showToast(ok ? 'تم نسخ الرسالة' : 'تعذر النسخ');
+    });
     $$('[data-preset-status]').forEach(btn => {
       btn.addEventListener('click', async () => {
         const s = btn.getAttribute('data-preset-status');
         if (statusSel) statusSel.value = s;
         $$('[data-preset-status]').forEach(p => p.classList.toggle('active', p === btn));
+        syncStatusWhatsapp(s);
         await updateOrderStatus(o.id, s);
       });
     });
@@ -1015,9 +1087,21 @@ function csvCell(v) {
       return false;
     }
     const o = state.orders.find(x => x.id === orderId);
-    if (o) Object.assign(o, patch);
+    if (o) {
+      const prevStatus = o.status;
+      Object.assign(o, patch);
+      if (patch.status && patch.status !== prevStatus) {
+        const hist = Array.isArray(o.status_history) ? o.status_history.slice() : [];
+        const last = hist[hist.length - 1];
+        if (!last || last.status !== patch.status) hist.push({ status: patch.status, at: new Date().toISOString() });
+        o.status_history = hist;
+        o.status_updated_at = new Date().toISOString();
+      }
+    }
     renderOrders();
     updateOrdersBadge();
+    const orderModalEl = $('orderModal');
+    if (orderModalEl && orderModalEl.classList.contains('open') && o) openOrderModal(orderId);
     if (fallbackUsed) showToast('تم تحديث الحالة. شغّل تحديث قاعدة البيانات لتفعيل حقول التتبع.');
     else if (!(opts && opts.silent)) showToast('تم تحديث حالة الطلب');
     return true;
@@ -1126,6 +1210,7 @@ function csvCell(v) {
     }
     state.notifications = data || [];
     renderNotifications();
+    loadStockNotifications();
   }
 
   function renderNotifications() {
@@ -1162,6 +1247,47 @@ function csvCell(v) {
   }
 
   function cleanDigits(v) { return String(v || '').replace(/\D/g, ''); }
+
+  async function loadStockNotifications() {
+    const tbody = $('stockNotificationsBody');
+    if (!tbody) return;
+    try {
+      const { data, error } = await state.supabase
+        .from('stock_notifications')
+        .select('id, product_id, size_label, contact, status, created_at')
+        .order('created_at', { ascending: false })
+        .limit(200);
+      if (error) {
+        tbody.innerHTML = '<tr><td colspan="6" class="table-empty">' + (error.code === '42P01' || /does not exist|PGRST205/i.test(error.message || '') ? 'شغّل ملف supabase-upgrade-5.sql لتفعيل تنبيهات التوفر.' : esc(error.message)) + '</td></tr>';
+        return;
+      }
+      const rows = Array.isArray(data) ? data : [];
+      const productName = (id) => {
+        const p = (state.products || []).find(x => x.id === id);
+        return p ? p.name : String(id || '').slice(0, 8);
+      };
+      const pending = rows.filter(r => r.status === 'pending').length;
+      tbody.innerHTML = rows.length ? rows.map(r => `<tr>
+        <td>${esc(fmtDate(r.created_at))}</td>
+        <td>${esc(productName(r.product_id))}</td>
+        <td>${esc(r.size_label || '—')}</td>
+        <td dir="ltr" style="text-align:right">${esc(r.contact || '-')}</td>
+        <td><span class="badge ${r.status === 'done' ? 'badge-green' : 'badge-gold'}">${r.status === 'done' ? 'تم' : 'معلّق'}</span></td>
+        <td>${r.status !== 'done' ? '<button class="action-btn" data-stock-done="' + esc(r.id) + '">تحديد كمُبلَّغ</button>' : ''}
+          <button class="action-btn" data-stock-del="' + esc(r.id) + '">حذف</button></td>
+      </tr>`).join('') : '<tr><td colspan="6" class="table-empty">لا توجد طلبات حتى الآن.</td></tr>';
+      $$('[data-stock-done]', tbody).forEach(btn => btn.addEventListener('click', async () => {
+        const { error: e2 } = await state.supabase.from('stock_notifications').update({ status: 'done', done_at: new Date().toISOString() }).eq('id', btn.getAttribute('data-stock-done'));
+        if (e2) { showToast('تعذر التحديث: ' + e2.message); return; }
+        showToast('تم تحديد الطلب كمُبلَّغ'); loadStockNotifications();
+      }));
+      $$('[data-stock-del]', tbody).forEach(btn => btn.addEventListener('click', async () => {
+        const { error: e2 } = await state.supabase.from('stock_notifications').delete().eq('id', btn.getAttribute('data-stock-del'));
+        if (e2) { showToast('تعذر الحذف: ' + e2.message); return; }
+        showToast('تم الحذف'); loadStockNotifications();
+      }));
+    } catch (e) { console.warn('Stock notifications load failed', e); }
+  }
 
   async function sendPendingNotifications() {
     const btn = $('sendNotificationsBtn');
@@ -1322,11 +1448,22 @@ function csvCell(v) {
       instagram_url: s.instagram_url,
       tiktok_url: s.tiktok_url,
       currency: s.currency,
+      shipping_cairo_giza: s.shipping_cairo_giza,
+      shipping_near: s.shipping_near,
+      shipping_far: s.shipping_far,
+      shipping_free_over: s.shipping_free_over,
     };
     Object.keys(map).forEach((key) => {
       const el = form.elements.namedItem(key);
       if (el && map[key] !== undefined && map[key] !== null) el.value = map[key];
     });
+  }
+
+  function numOrNull(v) {
+    const str = String(v == null ? '' : v).trim();
+    if (!str) return null;
+    const n = Number(str);
+    return Number.isFinite(n) && n >= 0 ? n : null;
   }
 
   function collectSettingsForm() {
@@ -1349,6 +1486,10 @@ function csvCell(v) {
       instagram_url: form.elements.namedItem('instagram_url').value.trim(),
       tiktok_url: form.elements.namedItem('tiktok_url').value.trim(),
       currency: form.elements.namedItem('currency').value.trim() || 'ج.م',
+      shipping_cairo_giza: numOrNull((form.elements.namedItem('shipping_cairo_giza') || {}).value),
+      shipping_near: numOrNull((form.elements.namedItem('shipping_near') || {}).value),
+      shipping_far: numOrNull((form.elements.namedItem('shipping_far') || {}).value),
+      shipping_free_over: numOrNull((form.elements.namedItem('shipping_free_over') || {}).value),
     };
   }
 
@@ -1361,7 +1502,12 @@ function csvCell(v) {
       const payload = collectSettingsForm();
       let result = await state.supabase.from('site_settings').upsert(payload, { onConflict: 'id' });
       if (result.error && /column|schema|does not exist|PGRST204|42703/i.test(String(result.error.message || ''))) {
-        const oldPayload = Object.assign({}, payload); delete oldPayload.site_url;
+        const oldPayload = Object.assign({}, payload);
+        delete oldPayload.site_url;
+        delete oldPayload.shipping_cairo_giza;
+        delete oldPayload.shipping_near;
+        delete oldPayload.shipping_far;
+        delete oldPayload.shipping_free_over;
         result = await state.supabase.from('site_settings').upsert(oldPayload, { onConflict: 'id' });
         if (!result.error) showToast('تم الحفظ. شغّل supabase-upgrade-2.sql لتفعيل رابط التتبع في التنبيهات.');
       }
