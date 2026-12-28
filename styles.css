@@ -231,6 +231,16 @@ textarea:focus-visible {
   transform: translateY(-2px);
 }
 
+.btn-light {
+  background: #FFFFFF;
+  color: #1A1814;
+  border-color: #E5DDD2;
+}
+.btn-light:hover {
+  background: #F8F3EA;
+  border-color: var(--gold);
+}
+
 .btn-full {
   width: 100%;
   justify-content: center;
@@ -3575,17 +3585,18 @@ body.modal-open {
 }
 
 @media (max-width:480px){
-  .nav{gap:8px}
+  .nav{gap:6px}
   .brand{gap:6px}
   .brand-mark svg{width:32px;height:32px}
-  .brand-ar{font-size:17px}
-  .menu-toggle{width:38px;height:38px;flex:0 0 38px}
+  .brand-ar{font-size:16px}
+  .menu-toggle{width:34px;height:34px;flex:0 0 34px}
   .menu-toggle span{width:20px}
-  .nav-actions{gap:4px}
+  .nav-actions{gap:2px}
+  .theme-toggle{padding:6px 8px;min-height:34px;width:34px}
   .nav-cta{display:none}
   .main-nav .mobile-contact-link{display:block;color:var(--gold-deep);font-weight:700}
-  .track-trigger{width:36px;height:36px}
-  .cart-trigger,.wishlist-trigger{width:36px;height:36px}
+  .track-trigger{width:34px;height:34px}
+  .cart-trigger,.wishlist-trigger{width:34px;height:34px}
   .cart-count{min-width:17px;height:17px;line-height:17px;top:-4px;left:-4px;font-size:9px}
   .hero-title-top{font-size:clamp(26px,8vw,34px)}
   .hero-title-main{font-size:clamp(48px,16vw,72px)}

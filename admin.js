@@ -1333,7 +1333,7 @@ function csvCell(v) {
         <td>${esc(fmtDate(n.created_at))}</td>
         <td>${n.channel === 'whatsapp' ? 'واتساب' : 'إيميل'}</td>
         <td dir="ltr" style="text-align:right">${esc(n.recipient || '-')}</td>
-        <td style="font-size:12px;max-width:320px">${esc(n.message || '')}${n.error ? `<div style="color:#b3261e">${esc(n.error)}</div>` : ''}</td>
+        <td style="font-size:12px;max-width:320px">${esc(n.message || '')}${n.error ? `<div style="color:#d97a7a">${esc(n.error)}</div>` : ''}</td>
         <td><span class="badge ${cls}">${label}</span></td>
         <td>${n.channel === 'whatsapp' && num ? `<a class="action-btn" href="https://wa.me/${esc(num)}?text=${encodeURIComponent(n.message || '')}" target="_blank" rel="noopener">إرسال واتساب</a>` : ''}
           <button class="action-btn" data-notif-sent="${esc(n.id)}" ${n.status === 'sent' ? 'disabled' : ''}>تحديد كمرسل</button></td>
