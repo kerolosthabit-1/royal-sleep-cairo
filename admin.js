@@ -180,6 +180,7 @@
         checkAdminAccess().then(ok => { if (ok) loadAll(); });
       }
     } else {
+      stopOrderWatch();
       overlay.classList.add('open');
     }
   }
@@ -705,6 +706,109 @@ function openProductModal(productId = null) {
     status.className = fail ? 'upload-status error' : 'upload-status success';
   }
   // -----------------------------
+  // Instant new-order notifications
+  // -----------------------------
+  const KNOWN_ORDERS_KEY = 'rs_admin_known_orders_v1';
+  const ORDER_SOUND_KEY = 'rs_admin_order_sound';
+  let lastAlertOrder = null;
+
+  function getKnownOrders() {
+    try { const a = JSON.parse(localStorage.getItem(KNOWN_ORDERS_KEY) || '[]'); return Array.isArray(a) ? a.map(String) : []; } catch { return []; }
+  }
+  function setKnownOrders(ids) {
+    try { localStorage.setItem(KNOWN_ORDERS_KEY, JSON.stringify((ids || []).filter(Boolean).slice(0, 200).map(String))); } catch {}
+  }
+  function syncKnownOrders(rows) {
+    if (!getKnownOrders().length) setKnownOrders((rows || []).map(o => o.id));
+  }
+  function orderSoundOn() { try { return localStorage.getItem(ORDER_SOUND_KEY) === '1'; } catch { return false; } }
+  function setOrderSound(on) { try { localStorage.setItem(ORDER_SOUND_KEY, on ? '1' : '0'); } catch {} }
+  function playOrderChime() {
+    if (!orderSoundOn()) return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      [880, 1174.66].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const t = ctx.currentTime + i * 0.16;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.3);
+      });
+      setTimeout(() => { try { ctx.close(); } catch {} }, 900);
+    } catch (e) { console.warn('Order chime failed', e); }
+  }
+  function updateOrderAlertToggle() {
+    const btn = $('orderAlertToggle');
+    if (btn) btn.textContent = orderSoundOn() ? '🔔 تنبيه الطلبات: مفعّل' : '🔕 تفعيل تنبيه الطلبات';
+  }
+  function hideNewOrderAlert() {
+    const el = $('newOrderAlert');
+    if (el) el.hidden = true;
+  }
+  function showNewOrderAlert(o) {
+    const el = $('newOrderAlert');
+    if (!el || !o) return;
+    lastAlertOrder = o;
+    const summary = $('newOrderSummary');
+    if (summary) summary.textContent = (o.customer_name || 'عميل جديد') + ' · ' + (o.city || '-') + ' · ' + fmtMoney(o.total);
+    const wa = $('newOrderWaBtn');
+    const num = String((state.settings && state.settings.whatsapp_inquiry) || '').replace(/[^0-9]/g, '');
+    if (wa) {
+      if (num.length >= 8) {
+        const text = 'طلب جديد على موقع رويال سليب\nرقم الطلب: ' + orderCode(o.id)
+          + '\nالعميل: ' + (o.customer_name || '-') + '\nالهاتف: ' + (o.phone || '-')
+          + '\nالمحافظة: ' + (o.city || '-') + '\nالإجمالي: ' + fmtMoney(o.total);
+        wa.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+        wa.style.display = '';
+      } else wa.style.display = 'none';
+    }
+    el.hidden = false;
+  }
+  async function pollNewOrders() {
+    if (!state.supabase || !state.user || !state.isAdmin) return;
+    const { data, error } = await state.supabase.from('orders')
+      .select('id,created_at,status,customer_name,phone,city,total,order_code')
+      .order('created_at', { ascending: false }).limit(50);
+    if (error || !Array.isArray(data)) {
+      if (error) console.warn('Order watch poll failed', error.message);
+      return;
+    }
+    const known = getKnownOrders();
+    const prev = new Set(known);
+    const fresh = known.length ? data.filter(o => !prev.has(String(o.id))) : [];
+    setKnownOrders(data.map(o => o.id));
+    if (fresh.length) {
+      showNewOrderAlert(fresh[0]);
+      playOrderChime();
+      try {
+        if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          new Notification('طلب جديد | رويال سليب', { body: (fresh[0].customer_name || 'عميل جديد') + ' — ' + fmtMoney(fresh[0].total) });
+        }
+      } catch {}
+    }
+  }
+  function startOrderWatch() {
+    if (state.watchingOrders || !state.user || !state.isAdmin) return;
+    state.watchingOrders = true;
+    updateOrderAlertToggle();
+    pollNewOrders();
+    state.orderWatchTimer = setInterval(pollNewOrders, 20000);
+  }
+  function stopOrderWatch() {
+    if (state.orderWatchTimer) clearInterval(state.orderWatchTimer);
+    state.orderWatchTimer = null;
+    state.watchingOrders = false;
+    hideNewOrderAlert();
+  }
+
+  // -----------------------------
   // Orders
   // -----------------------------
   async function loadOrders() {
@@ -721,6 +825,7 @@ function openProductModal(productId = null) {
       return;
     }
     state.orders = data || [];
+    syncKnownOrders(state.orders);
     renderOrders();
     updateOrdersBadge();
   }
@@ -1528,6 +1633,7 @@ function csvCell(v) {
   async function loadAll() {
     hideAlert();
     await Promise.all([loadSettings(), loadProducts(), loadOrders(), loadReviews(), loadNotifications(), loadAudit(), loadAdminEmails()]);
+    startOrderWatch();
   }
 
   // -----------------------------
@@ -1614,6 +1720,25 @@ function csvCell(v) {
 
     // Orders
     $('refreshOrdersBtn').addEventListener('click', loadOrders);
+    $('orderAlertToggle')?.addEventListener('click', async () => {
+      const next = !orderSoundOn();
+      setOrderSound(next);
+      updateOrderAlertToggle();
+      if (next) {
+        playOrderChime();
+        try { if (typeof Notification !== 'undefined' && Notification.permission === 'default') await Notification.requestPermission(); } catch {}
+        showToast('تم تفعيل تنبيهات الطلبات الجديدة');
+      } else showToast('تم إيقاف صوت تنبيهات الطلبات');
+    });
+    $('newOrderDismissBtn')?.addEventListener('click', hideNewOrderAlert);
+    $('newOrderOpenBtn')?.addEventListener('click', async () => {
+      const id = lastAlertOrder && lastAlertOrder.id;
+      hideNewOrderAlert();
+      if (!id) return;
+      await loadOrders();
+      switchTab('orders');
+      openOrderModal(id);
+    });
     const orderSearch = $('orderSearch');
     if (orderSearch) orderSearch.addEventListener('input', renderOrders);
     const ordersFilter = $('ordersFilterStatus');

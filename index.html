@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261227-3" />
+  <link rel="stylesheet" href="styles.css?v=20261228-1" />
   <meta property="og:title" content="رويال سليب | مراتب فاخرة في مصر">
   <meta property="og:description" content="مراتب فاخرة بتصنيع مصري وجودة عالية. اطلب من الموقع بسهولة مع توصيل لكل المحافظات.">
   <meta property="og:type" content="website">
@@ -121,6 +121,12 @@
             <span>اكتشف المجموعات</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
           </a>
+          <a class="btn btn-ghost" href="#finder">
+            <span class="btn-ghost-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.6 6.4L21 11l-6.4 2.6L12 20l-2.6-6.4L3 11l6.4-2.6z"/></svg>
+            </span>
+            <span>اعثر على مرتبتك</span>
+          </a>
           <a class="btn btn-ghost" href="#experience">
             <span class="btn-ghost-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="5,3 19,12 5,21"/></svg>
@@ -167,7 +173,25 @@
       <span class="promise-item"><span class="promise-star">✦</span> دعم طبي لفقرات الظهر</span>
       <span class="promise-item"><span class="promise-star">✦</span> صناعة مصرية بفخر</span>
     </div>
-  </div>  <!-- Collections -->
+  </div>
+
+  <!-- Mattress Finder -->
+  <section class="section section-finder" id="finder">
+    <div class="container">
+      <div class="section-head section-head-center">
+        <p class="eyebrow reveal"><span class="eyebrow-line"></span><span>مساعد الاختيار</span><span class="eyebrow-line"></span></p>
+        <h2 class="section-title reveal">أي مرتبة <span class="title-italic">تناسبك؟</span></h2>
+        <p class="finder-intro reveal">أجب عن ٤ أسئلة سريعة، ونرشّح لك المرتبة الأنسب لنومك من تشكيلة رويال سليب.</p>
+      </div>
+      <div class="finder-card reveal" id="finderCard">
+        <div class="finder-progress" id="finderProgress" aria-label="تقدّم الاختبار"></div>
+        <div class="finder-body" id="finderBody" aria-live="polite"></div>
+        <div class="finder-foot" id="finderFoot"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Collections -->
   <section class="section section-collections" id="collections">
     <div class="container">
       <div class="section-head section-head-row">
@@ -669,10 +693,10 @@
         <h2 class="section-title reveal">إجابات سريعة <span class="title-italic">قبل الطلب</span></h2>
       </div>
       <div class="faq-list reveal">
-        <details class="faq-item"><summary>هل الشحن متاح لكل المحافظات؟</summary><p>نعم، نوفر الشحن لكل المحافظات. يتم تأكيد موعد ومصاريف الشحن حسب المنطقة بعد الطلب.</p></details>
+        <details class="faq-item"><summary>هل الشحن متاح لكل المحافظات؟</summary><p>نعم، نوفر الشحن لكل المحافظات. يتم تأكيد موعد ومصاريف الشحن حسب المنطقة بعد الطلب. <a href="shipping-policy.html" style="color:#8c6a2f;font-weight:700;text-decoration:underline">اقرأ سياسة الشحن والتوصيل</a></p></details>
         <details class="faq-item"><summary>هل الطلب يتم من خلال واتساب؟</summary><p>لا. الطلب يتم من داخل الموقع عبر السلة وإتمام الطلب. واتساب مخصص للاستفسارات فقط.</p></details>
         <details class="faq-item"><summary>ما طريقة الدفع المتاحة؟</summary><p>الدفع عند الاستلام أو حسب ما يتم الاتفاق عليه عند تأكيد الطلب.</p></details>
-        <details class="faq-item"><summary>هل يوجد ضمان؟</summary><p>نعم، المراتب تأتي بضمان 10 سنوات ضد عيوب الصناعة وفق سياسة رويال سليب.</p></details>
+        <details class="faq-item"><summary>هل يوجد ضمان؟</summary><p>نعم، المراتب تأتي بضمان 10 سنوات ضد عيوب الصناعة وفق سياسة رويال سليب. <a href="warranty-policy.html" style="color:#8c6a2f;font-weight:700;text-decoration:underline">اقرأ سياسة الضمان</a></p></details>
         <details class="faq-item"><summary>كيف أختار المقاس المناسب؟</summary><p>اختر المقاس من الأزرار الموجودة تحت كل منتج، وسيظهر السعر الخاص بالمقاس المختار قبل الإضافة للسلة.</p></details>
       </div>
     </div>
@@ -728,6 +752,8 @@
           <li><a href="#" id="footerTrackLink">تتبع الطلب</a></li>
           <li><a href="#" id="footerWishlistLink">المفضلة</a></li>
           <li><a href="privacy-policy.html">سياسة الخصوصية</a></li>
+          <li><a href="shipping-policy.html">الشحن والتوصيل</a></li>
+          <li><a href="warranty-policy.html">سياسة الضمان</a></li>
         </ul>
       </div>
 
@@ -994,9 +1020,9 @@
   }
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js?v=20261227-3"></script>
-  <script src="site-data.js?v=20261227-3"></script>
-  <script src="script.js?v=20261227-3"></script>
+  <script src="supabase-config.js?v=20261228-1"></script>
+  <script src="site-data.js?v=20261228-1"></script>
+  <script src="script.js?v=20261228-1"></script>
 </body>
 </html>
 

@@ -3593,3 +3593,46 @@ body.modal-open {
   .feature-banner-title{font-size:clamp(34px,10vw,44px)}
   .collection-title{font-size:clamp(26px,8vw,32px)}
 }
+
+/* ============================================================
+   Mattress Finder (quiz)
+   ============================================================ */
+.section-finder{background:var(--paper-warm)}
+.finder-intro{max-width:620px;margin:14px auto 0;color:var(--ink-muted);font-size:15px;line-height:1.9;text-align:center}
+.finder-card{max-width:880px;margin:36px auto 0;background:var(--white);border:1px solid #e5ddd2;padding:clamp(20px,4vw,44px);box-shadow:0 6px 30px rgba(20,22,24,.04)}
+.finder-progress{display:flex;gap:8px;margin-bottom:28px}
+.finder-progress span{flex:1;height:4px;background:#eae4da;border-radius:999px;transition:background .3s}
+.finder-progress span.is-done{background:var(--gold)}
+.finder-progress span.is-current{background:var(--gold-deep)}
+.finder-step-label{color:var(--gold-deep);font-size:12px;font-weight:800;letter-spacing:.04em;margin-bottom:8px}
+.finder-question{margin:0 0 22px;font-size:clamp(20px,3vw,28px);font-weight:800;color:var(--ink);line-height:1.45}
+.finder-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.finder-option{display:flex;align-items:center;gap:12px;text-align:right;width:100%;font:inherit;color:var(--ink);background:#fcfaf7;border:1px solid #e5ddd2;padding:15px 16px;cursor:pointer;transition:border-color .25s,background .25s,transform .25s}
+.finder-option:hover{border-color:var(--gold);background:#fbf7f0}
+.finder-option.is-selected{border-color:var(--gold-deep);background:#f8f1e3;box-shadow:inset 0 0 0 1px var(--gold-deep)}
+.finder-option-icon{flex:0 0 38px;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;background:#f1eae0;color:var(--gold-deep);font-size:18px}
+.finder-option.is-selected .finder-option-icon{background:var(--gold);color:#1a1814}
+.finder-option-text strong{display:block;font-size:15px;font-weight:700}
+.finder-option-text small{display:block;margin-top:3px;color:var(--ink-muted);font-size:12px;line-height:1.5}
+.finder-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:26px}
+.finder-foot .btn[disabled]{opacity:.45;cursor:not-allowed}
+.finder-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,34px);align-items:center}
+.finder-result-media img{width:100%;aspect-ratio:4/4.2;object-fit:cover;display:block;background:#e7e2da}
+.finder-result-badge{display:inline-block;margin-bottom:10px;padding:5px 12px;border-radius:999px;background:#f5ecda;color:#7a5a2f;font-size:12px;font-weight:800}
+.finder-result-name{margin:0 0 8px;font-size:clamp(22px,3vw,30px);line-height:1.35;color:var(--ink);font-weight:800}
+.finder-result-tagline{margin:0 0 14px;color:var(--ink-muted);font-size:14px;line-height:1.9}
+.finder-result-price{font-size:22px;font-weight:800;color:var(--gold-deep);margin-bottom:16px}
+.finder-result-price small{font-size:12px;color:var(--ink-muted);font-weight:600}
+.finder-result-actions{display:flex;gap:10px;flex-wrap:wrap}
+.finder-alts{margin-top:28px;padding-top:20px;border-top:1px solid #ece5da}
+.finder-alts-title{margin:0 0 12px;font-size:13px;font-weight:800;color:var(--ink-soft)}
+.finder-alts-list{display:flex;gap:10px;flex-wrap:wrap}
+.finder-alt{display:inline-flex;align-items:center;gap:8px;border:1px solid #e5ddd2;background:#fcfaf7;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer}
+.finder-alt:hover{border-color:var(--gold);background:#fbf7f0}
+.finder-empty{text-align:center;padding:28px 10px;color:var(--ink-muted);line-height:1.9}
+@media (max-width:700px){
+  .finder-options{grid-template-columns:1fr}
+  .finder-result{grid-template-columns:1fr}
+  .finder-result-media{max-width:340px;margin:0 auto;width:100%}
+  .finder-foot .btn{flex:1 1 auto;justify-content:center}
+}

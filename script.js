@@ -2389,6 +2389,195 @@ function formatPrice(n) {
     }).join('');
   }
 
+  // -----------------------------
+  // Mattress Finder (quiz)
+  // -----------------------------
+  const FINDER_STEPS = [
+    { key: 'issue', label: 'السؤال ١ من ٤', question: 'إيه اللي بيزعجك أكتر في نومك؟', options: [
+      { value: 'back', icon: '✦', title: 'ألم في الظهر أو الفقرات', hint: 'أحتاج دعماً طبياً واضماً', cats: ['medical'] },
+      { value: 'motion', icon: '◈', title: 'حركة الشريك أثناء النوم', hint: 'أحتاج عزل حركة أفضل', cats: ['pocket'] },
+      { value: 'heat', icon: '☼', title: 'السخونة وقلة التهوية', hint: 'أفضّل خامات تتنفس وتهوّي', cats: ['pocket', 'connected'] },
+      { value: 'comfort', icon: '✧', title: 'لا شيء، أبحث عن راحة فاخرة', hint: 'توازن بين النعومة والدعم', cats: ['connected', 'pocket'] }
+    ]},
+    { key: 'position', label: 'السؤال ٢ من ٤', question: 'بتنام إزاي غالباً؟', options: [
+      { value: 'back', icon: '▤', title: 'على الظهر', hint: 'دعم متوازن للفقرات', firm: 'medium' },
+      { value: 'side', icon: '◐', title: 'على الجنب', hint: 'راحة للكتف والورك', firm: 'soft' },
+      { value: 'stomach', icon: '▥', title: 'على البطن', hint: 'سطح أكثر تماسكاً', firm: 'firm' },
+      { value: 'mixed', icon: '✺', title: 'أتقلب وأغيّر وضعي', hint: 'استجابة ومرونة طوال الليل', firm: 'medium' }
+    ]},
+    { key: 'weight', label: 'السؤال ٣ من ٤', question: 'وزنك التقريبي؟', options: [
+      { value: 'light', icon: '◌', title: 'أقل من ٧٠ كجم', hint: 'صلابة متوسطة إلى ناعمة', firm: 'soft' },
+      { value: 'avg', icon: '◍', title: '٧٠ إلى ٩٥ كجم', hint: 'توازن بين الدعم والراحة', firm: 'medium' },
+      { value: 'heavy', icon: '◉', title: 'أكتر من ٩٥ كجم', hint: 'دعم أقوى وثبات أعلى', firm: 'firm' }
+    ]},
+    { key: 'size', label: 'السؤال ٤ من ٤', question: 'إيه المقاس اللي بتدور عليه؟', options: [
+      { value: 'single', icon: '▯', title: 'فردي (٩٠ / ١٠٠)', hint: 'شخص واحد', sizeRe: /(^|[^0-9])(90|100|120)([^0-9]|$)/ },
+      { value: 'double', icon: '▭', title: 'مزدوج (١٤٠ / ١٥٠)', hint: 'شخصان براحة كافية', sizeRe: /(^|[^0-9])(140|150|160)([^0-9]|$)/ },
+      { value: 'king', icon: '▬', title: 'كينج (١٦٠ / ١٨٠ / ٢٠٠)', hint: 'أوسع مساحة للنوم', sizeRe: /(^|[^0-9])(160|180|200)([^0-9]|$)/ },
+      { value: 'any', icon: '✦', title: 'مش متأكد / عرض كل المقاسات', hint: 'رشّح لي الأفضل بغض النظر عن المقاس', sizeRe: null }
+    ]}
+  ];
+  let finderAnswers = {};
+  let finderStep = 0;
+
+  function finderProductFirmness(p) {
+    const text = String((p.name || '') + ' ' + (p.tagline || '') + ' ' + (p.categoryLabel || '')).toLowerCase();
+    if (/طبي|medical|صلب|فيرم|دعم قوي|فقرات/.test(text)) return 'firm';
+    if (/ناعم|سوفت|pillow|پيلوتوب|بيلوتوب|فاخر|نعومة/.test(text)) return 'soft';
+    return 'medium';
+  }
+
+  function finderRankProducts() {
+    const isMattress = (p) => ['connected', 'pocket', 'medical'].includes(p.category)
+      || /مرتبة|ماترس|mattress/i.test(String((p.name || '') + ' ' + (p.type || '')));
+    let pool = PRODUCTS.filter(isMattress);
+    if (!pool.length) pool = PRODUCTS.slice();
+    const inStock = pool.filter(p => String(p.stockStatus || 'in_stock') !== 'out_of_stock' && !allVariantsOut(p));
+    if (inStock.length) pool = inStock;
+
+    const stepOpt = (key) => {
+      const step = FINDER_STEPS.find(s => s.key === key);
+      return step && step.options.find(o => o.value === finderAnswers[key]);
+    };
+    const issue = stepOpt('issue');
+    const position = stepOpt('position');
+    const weight = stepOpt('weight');
+    const size = stepOpt('size');
+
+    const firmOrder = { soft: 0, medium: 1, firm: 2 };
+    return pool.map(p => {
+      let score = 0;
+      if (issue && issue.cats && issue.cats.includes(p.category)) score += 5;
+      const firm = finderProductFirmness(p);
+      if (position && position.firm) {
+        score += (firm === position.firm) ? 3 : (Math.abs(firmOrder[firm] - firmOrder[position.firm]) === 1 ? 1 : 0);
+      }
+      if (weight && weight.firm) {
+        score += (firm === weight.firm) ? 2 : (weight.value === 'heavy' && firm === 'firm' ? 1 : 0);
+        if (weight.value === 'heavy' && p.category === 'medical') score += 2;
+      }
+      let chosenVariant = null;
+      const variants = normalizeSizeVariants(p);
+      if (size && size.sizeRe) {
+        const match = variants.find(v => size.sizeRe.test(String(v.label || '')));
+        if (match) { score += 5; chosenVariant = match; }
+        else score -= 8;
+      }
+      if (!chosenVariant) chosenVariant = variants.find(v => !isVariantOut(v)) || variants[0] || null;
+      if (/الأكثر مبيع/i.test(String(p.badge || ''))) score += 1;
+      return { p, score, variant: chosenVariant };
+    }).sort((a, b) => b.score - a.score || a.p.sortOrder - b.p.sortOrder)
+      .filter(x => !size || !size.sizeRe || (x.variant && x.variant.price > 0));
+  }
+
+  function renderFinder() {
+    const progress = $('finderProgress');
+    const body = $('finderBody');
+    const foot = $('finderFoot');
+    if (!progress || !body || !foot) return;
+    progress.innerHTML = FINDER_STEPS.map((_, i) =>
+      '<span class="' + (finderStep > i ? 'is-done' : (finderStep === i ? 'is-current' : '')) + '"></span>').join('');
+
+    if (finderStep >= FINDER_STEPS.length) {
+      renderFinderResult(body, foot);
+      return;
+    }
+
+    const step = FINDER_STEPS[finderStep];
+    body.innerHTML = '<p class="finder-step-label">' + esc(step.label) + '</p>'
+      + '<h3 class="finder-question">' + esc(step.question) + '</h3>'
+      + '<div class="finder-options">' + step.options.map(o =>
+        '<button type="button" class="finder-option' + (finderAnswers[step.key] === o.value ? ' is-selected' : '') + '" data-finder-choice="' + esc(o.value) + '">'
+        + '<span class="finder-option-icon" aria-hidden="true">' + esc(o.icon) + '</span>'
+        + '<span class="finder-option-text"><strong>' + esc(o.title) + '</strong><small>' + esc(o.hint) + '</small></span>'
+        + '</button>').join('') + '</div>';
+    foot.innerHTML = (finderStep > 0
+        ? '<button type="button" class="btn btn-light" data-finder-back>← السابق</button>'
+        : '<span></span>')
+      + '<span style="color:var(--ink-muted);font-size:12px">خطوة ' + (finderStep + 1) + ' من ' + FINDER_STEPS.length + '</span>';
+  }
+
+  function renderFinderResult(body, foot) {
+    if (!PRODUCTS.length) {
+      body.innerHTML = '<div class="finder-empty">المنتجات بتتحمّل حالياً… جرّب تفتح الصفحة تاني بعد لحظات.</div>';
+      foot.innerHTML = '<span></span><button type="button" class="btn btn-light" data-finder-reset>إعادة الاختبار</button>';
+      return;
+    }
+    const ranked = finderRankProducts();
+    if (!ranked.length) {
+      body.innerHTML = '<div class="finder-empty">لا توجد مراتب متاحة حالياً. تقدر تتواصل معنا للاستفسار.</div>';
+      foot.innerHTML = '<span></span><button type="button" class="btn btn-light" data-finder-reset>إعادة الاختبار</button>';
+      return;
+    }
+    const best = ranked[0];
+    const p = best.p;
+    const v = best.variant;
+    const price = (v && v.price) ? Number(v.price) : productMinPrice(p);
+    const hasVariants = normalizeSizeVariants(p).length > 0;
+    const tagline = String(p.tagline || '').trim();
+    const alts = ranked.slice(1, 3);
+    body.innerHTML = '<div class="finder-result">'
+      + '<div class="finder-result-media"><img src="' + esc(p.image || '') + '" alt="' + esc(p.name || '') + '" loading="lazy" decoding="async"></div>'
+      + '<div class="finder-result-info">'
+      + '<span class="finder-result-badge">✦ الترشيح الأنسب لك</span>'
+      + '<h3 class="finder-result-name">' + esc(p.name || '') + '</h3>'
+      + (tagline ? '<p class="finder-result-tagline">' + esc(tagline.length > 190 ? tagline.slice(0, 190) + '…' : tagline) + '</p>' : '')
+      + '<div class="finder-result-price">' + (hasVariants ? '<small>يبدأ من / المقاس المختار: </small>' : '<small>السعر: </small>')
+      + formatPrice(price) + ' ' + esc(CONFIG.currency || 'ج.م') + (v && v.label ? ' <small>(' + esc(v.label) + ')</small>' : '') + '</div>'
+      + '<div class="finder-result-actions">'
+      + '<button type="button" class="btn btn-primary" data-open-product="' + esc(p.id) + '">عرض التفاصيل</button>'
+      + '<button type="button" class="btn btn-light" data-finder-add="' + esc(p.id) + '">أضف للسلة</button>'
+      + '</div></div></div>'
+      + (alts.length ? '<div class="finder-alts"><p class="finder-alts-title">بدائل قد تعجبك</p><div class="finder-alts-list">'
+        + alts.map(a => '<button type="button" class="finder-alt" data-open-product="' + esc(a.p.id) + '">' + esc(a.p.name) + ' — ' + formatPrice((a.variant && a.variant.price) || productMinPrice(a.p)) + ' ' + esc(CONFIG.currency || 'ج.م') + '</button>').join('')
+        + '</div></div>' : '');
+    foot.innerHTML = '<button type="button" class="btn btn-light" data-finder-back>← تعديل الإجابات</button>'
+      + '<button type="button" class="btn btn-outline" data-finder-reset>إعادة الاختبار</button>';
+  }
+
+  function initFinder() {
+    const card = $('finderCard');
+    if (!card || card._finderBound) return;
+    card._finderBound = true;
+    finderStep = 0;
+    finderAnswers = {};
+    renderFinder();
+    card.addEventListener('click', (e) => {
+      const choice = e.target.closest('[data-finder-choice]');
+      if (choice) {
+        const step = FINDER_STEPS[finderStep];
+        if (!step) return;
+        finderAnswers[step.key] = choice.getAttribute('data-finder-choice');
+        finderStep = Math.min(FINDER_STEPS.length, finderStep + 1);
+        renderFinder();
+        return;
+      }
+      if (e.target.closest('[data-finder-back]')) {
+        finderStep = Math.max(0, finderStep - 1);
+        delete finderAnswers[FINDER_STEPS[finderStep]?.key];
+        renderFinder();
+        return;
+      }
+      if (e.target.closest('[data-finder-reset]')) {
+        finderStep = 0;
+        finderAnswers = {};
+        renderFinder();
+        return;
+      }
+      const openBtn = e.target.closest('[data-open-product]');
+      if (openBtn) { openProductModal(openBtn.getAttribute('data-open-product')); return; }
+      const addBtn = e.target.closest('[data-finder-add]');
+      if (addBtn) {
+        const p = PRODUCTS.find(x => x.id === addBtn.getAttribute('data-finder-add'));
+        if (p) {
+          const ranked = finderRankProducts().find(x => x.p.id === p.id);
+          const v = ranked && ranked.variant;
+          addToCart(p, v ? v.label : '', v ? v.price : productMinPrice(p));
+        }
+      }
+    });
+  }
+
   async function init() {
     try { if (typeof loadCachedData === 'function') loadCachedData(); } catch (e) { console.warn('loadCachedData failed', e); }
     try { hydrateConfig(); } catch (e) { console.warn('hydrateConfig failed', e); }
@@ -2401,6 +2590,7 @@ function formatPrice(n) {
       renderCart();
       initReveal(document);
       bindGlobalUi();
+      initFinder();
     } catch (e) {
       console.error('Initial render failed', e);
       if (productsGrid && !productsGrid.children.length) {
@@ -2416,6 +2606,7 @@ function formatPrice(n) {
         renderProducts();
         syncCompareUI();
         applyProductSchema();
+        try { renderFinder(); } catch (e) { console.warn('Finder refresh skipped', e); }
       } catch (e) {
         console.warn('Supabase live load failed, using local/cached data.', e);
         if (!PRODUCTS.length && productsGrid) {

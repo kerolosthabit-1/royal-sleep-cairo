@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=20261227-3" />
+  <link rel="stylesheet" href="admin.css?v=20261228-1" />
 </head>
 <body>
   <div class="admin-shell">
@@ -132,6 +132,7 @@
               <option value="delivered">تم التسليم</option>
               <option value="cancelled">ملغي</option>
             </select>
+            <button class="btn btn-light" id="orderAlertToggle" type="button">🔕 تفعيل تنبيه الطلبات</button>
             <button class="btn btn-light" id="exportOrdersBtn" type="button">تصدير CSV</button>
             <button class="btn btn-light" id="refreshOrdersBtn">تحديث</button>
           </div>
@@ -513,6 +514,19 @@
     </div>
   </div>
 
+  <div class="new-order-alert" id="newOrderAlert" role="alert" aria-live="assertive" hidden>
+    <div class="new-order-icon" aria-hidden="true">🔔</div>
+    <div class="new-order-content">
+      <strong>طلب جديد وصل إلى رويال سليب!</strong>
+      <p id="newOrderSummary"></p>
+      <div class="new-order-actions">
+        <button type="button" class="btn btn-primary" id="newOrderOpenBtn">فتح الطلب</button>
+        <a class="btn btn-light" id="newOrderWaBtn" target="_blank" rel="noopener">واتساب الإدارة</a>
+        <button type="button" class="btn btn-light" id="newOrderDismissBtn">تجاهل</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -525,7 +539,7 @@
   }
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js?v=20261227-3"></script>
-  <script src="admin.js?v=20261227-3"></script>
+  <script src="supabase-config.js?v=20261228-1"></script>
+  <script src="admin.js?v=20261228-1"></script>
 </body>
 </html>
