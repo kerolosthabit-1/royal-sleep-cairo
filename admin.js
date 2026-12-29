@@ -1474,7 +1474,23 @@ function csvCell(v) {
     }
     const list = data || [];
     if (!list.length) {
-      box.innerHTML = '<span class="admin-email-chip empty">القائمة فارغة حالياً — أي حساب مسجّل يستطيع الدخول. أضف إيميلك الآن لتقفيل الباقي.</span>';
+      const myEmail = String((state.user && state.user.email) || '');
+      box.innerHTML = '<span class="admin-email-chip empty">القائمة فارغة حالياً — أي حساب مسجّل يستطيع الدخول. أضف إيميلك الآن لتقفيل الباقي.</span>'
+        + (myEmail ? '<div style="margin-top:10px"><button type="button" class="btn btn-primary" id="lockAdminBtn">تأمين الأدمن بإيميلي (' + esc(myEmail) + ')</button></div>' : '');
+      const lock = $('lockAdminBtn');
+      if (lock) lock.addEventListener('click', async () => {
+        lock.disabled = true;
+        const { error } = await state.supabase.rpc('add_admin_email', { p_email: myEmail });
+        lock.disabled = false;
+        const note = $('adminEmailsNote');
+        if (error) {
+          if (note) { note.textContent = 'تعذر التأمين: ' + error.message; note.className = 'form-note error'; }
+          return;
+        }
+        if (note) { note.textContent = 'تم تأمين الأدمن. بقى ' + myEmail + ' فقط هو اللي يقدر يدخل.'; note.className = 'form-note success'; }
+        showToast('تم تأمين الأدمن');
+        loadAdminEmails();
+      });
       return;
     }
     box.innerHTML = list.map(a =>

@@ -18,11 +18,11 @@
     address: "مصر",
     orderEndpoint: "",
     currency: "ج.م",
-    shippingNote: "شحن مجاني على المراتب",
+    shippingNote: "شحن لكل المحافظات",
     warrantyNote: "ضمان 10 سنوات",
     heroTitle: "نومٌ يليق بالملوك",
     heroSubtitle: "في رويال سليب، ننسج الراحة بفخامة. مراتب طبية بخامات مستوردة وتصميم مدروس يمنح جسدك الدعم الذي يستحقه، كل ليلة.",
-    announcementText: "شحن مجاني على جميع المراتب",
+    announcementText: "شحن لكل المحافظات",
     facebookUrl: "",
     instagramUrl: "",
     tiktokUrl: "",
@@ -880,8 +880,12 @@ function openCompare(){
     const floatWa = $('floatWhatsapp'); if (floatWa) floatWa.href = waHref;
     const floatCall = $('floatCall'); if (floatCall) floatCall.href = telHref;
 
-    // Dynamic texts
-    setText('announcementText', CONFIG.announcementText || CONFIG.shippingNote || 'شحن مجاني على جميع المراتب');
+    // Dynamic texts: لا نعد بـ«شحن مجاني» إلا لو حدّ الشحن المجاني مفعّل فعلاً
+    const rawAnnouncement = String(CONFIG.announcementText || CONFIG.shippingNote || 'شحن لكل المحافظات');
+    const safeAnnouncement = (CONFIG.shippingFreeOver && Number(CONFIG.shippingFreeOver) > 0)
+      ? rawAnnouncement
+      : (/مجان|بلا شحن/i.test(rawAnnouncement) ? 'شحن لكل المحافظات' : rawAnnouncement);
+    setText('announcementText', safeAnnouncement);
     setText('warrantyText', CONFIG.warrantyNote || 'ضمان 10 سنوات');
 
     // Hero
