@@ -1587,6 +1587,97 @@ function csvCell(v) {
     return Number.isFinite(n) && n >= 0 ? n : null;
   }
 
+
+  const SITE_IMAGE_KEYS = ['hero_bg','cat_mattresses','cat_pillows','cat_bedding','comfort','promo_banner','feature_pillows','feature_bedding','feature_topper','feature_lifestyle','about_main','about_inset','visit_showroom'];
+  const SITE_IMAGE_DEFAULTS = {
+    hero_bg: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?q=80&w=2000&auto=format&fit=crop',
+    cat_mattresses: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?q=80&w=1400&auto=format&fit=crop',
+    cat_pillows: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?q=80&w=1200&auto=format&fit=crop',
+    cat_bedding: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=1200&auto=format&fit=crop',
+    comfort: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop',
+    promo_banner: 'https://images.unsplash.com/photo-1618221118493-9cfa1a1c00da?q=80&w=1800&auto=format&fit=crop',
+    feature_pillows: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?q=80&w=600&auto=format&fit=crop',
+    feature_bedding: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=600&auto=format&fit=crop',
+    feature_topper: 'https://images.unsplash.com/photo-1631049035182-249067d7618e?q=80&w=600&auto=format&fit=crop',
+    feature_lifestyle: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1200&auto=format&fit=crop',
+    about_main: 'https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?q=80&w=1200&auto=format&fit=crop',
+    about_inset: 'https://images.unsplash.com/photo-1615874959474-d609969a20ed?q=80&w=800&auto=format&fit=crop',
+    visit_showroom: 'https://images.unsplash.com/photo-1618219740975-d40978bb7378?q=80&w=1400&auto=format&fit=crop'
+  };
+  function collectSiteImages() {
+    const out = {};
+    SITE_IMAGE_KEYS.forEach((key) => {
+      const el = document.querySelector('[data-site-image-key="' + key + '"]');
+      const val = el ? String(el.value || '').trim() : '';
+      if (val) out[key] = val;
+    });
+    return out;
+  }
+  function fillSiteImages(map) {
+    const m = (map && typeof map === 'object') ? map : {};
+    SITE_IMAGE_KEYS.forEach((key) => {
+      const el = document.querySelector('[data-site-image-key="' + key + '"]');
+      const val = typeof m[key] === 'string' ? m[key] : '';
+      if (el) el.value = val;
+      const prev = $('siteImagePreview_' + key);
+      if (prev) prev.src = val || SITE_IMAGE_DEFAULTS[key] || '';
+    });
+  }
+  async function uploadSiteImageFile(key, file) {
+    const status = $('siteImageStatus_' + key);
+    if (!file) return;
+    if (!file.type || !file.type.startsWith('image/')) {
+      if (status) { status.textContent = 'اختار ملف صورة صالح.'; status.className = 'form-note error'; }
+      return;
+    }
+    if (status) { status.textContent = 'جاري رفع الصورة...'; status.className = 'form-note'; }
+    try {
+      const bucket = cfg.storageBucket || 'product-images';
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      const path = 'site/' + key + '-' + Date.now() + '.' + ext;
+      const { error: uploadError } = await state.supabase.storage.from(bucket).upload(path, file, { cacheControl: '3600', upsert: false });
+      if (uploadError) throw uploadError;
+      const { data } = state.supabase.storage.from(bucket).getPublicUrl(path);
+      const url = data && data.publicUrl ? data.publicUrl : '';
+      const input = document.querySelector('[data-site-image-key="' + key + '"]');
+      if (input) input.value = url;
+      const prev = $('siteImagePreview_' + key);
+      if (prev && url) prev.src = url;
+      if (status) { status.textContent = 'تم رفع الصورة. اضغط "حفظ إعدادات الموقع" لتطبيقها.'; status.className = 'form-note success'; }
+    } catch (err) {
+      console.error(err);
+      if (status) { status.textContent = 'فشل رفع الصورة: ' + (err.message || err); status.className = 'form-note error'; }
+    }
+  }
+  function bindSiteImageInputs() {
+    document.querySelectorAll('[data-site-image-file]').forEach((input) => {
+      input.addEventListener('change', async (e) => {
+        const key = input.getAttribute('data-site-image-file');
+        const file = e.target.files && e.target.files[0];
+        if (key && file) await uploadSiteImageFile(key, file);
+        input.value = '';
+      });
+    });
+    document.querySelectorAll('[data-site-image-clear]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-site-image-clear');
+        const input = document.querySelector('[data-site-image-key="' + key + '"]');
+        if (input) input.value = '';
+        const prev = $('siteImagePreview_' + key);
+        if (prev) prev.src = SITE_IMAGE_DEFAULTS[key] || '';
+        const status = $('siteImageStatus_' + key);
+        if (status) { status.textContent = 'هترجع للصورة الافتراضية بعد الحفظ.'; status.className = 'form-note'; }
+      });
+    });
+    document.querySelectorAll('[data-site-image-key]').forEach((input) => {
+      input.addEventListener('input', () => {
+        const key = input.getAttribute('data-site-image-key');
+        const prev = $('siteImagePreview_' + key);
+        const val = String(input.value || '').trim();
+        if (prev) prev.src = val || SITE_IMAGE_DEFAULTS[key] || '';
+      });
+    });
+  }
   function collectSettingsForm() {
     const form = $('settingsForm');
     return {
@@ -1629,6 +1720,7 @@ function csvCell(v) {
         delete oldPayload.shipping_near;
         delete oldPayload.shipping_far;
         delete oldPayload.shipping_free_over;
+        delete oldPayload.site_images;
         result = await state.supabase.from('site_settings').upsert(oldPayload, { onConflict: 'id' });
         if (!result.error) showToast('تم الحفظ. شغّل supabase-upgrade-2.sql لتفعيل رابط التتبع في التنبيهات.');
       }
@@ -1783,6 +1875,7 @@ function csvCell(v) {
 
     // Settings
     $('settingsForm').addEventListener('submit', saveSettings);
+    bindSiteImageInputs();
     const addAdminBtn = $('addAdminEmailBtn');
     if (addAdminBtn) addAdminBtn.addEventListener('click', addAdminEmail);
 

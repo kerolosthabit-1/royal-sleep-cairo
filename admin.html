@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>try{var t=localStorage.getItem('rs_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="admin.css?v=20261229-2" />
-  <link rel="stylesheet" href="admin-dark.css?v=20261229-2" />
-  <script src="theme.js?v=20261229-2" defer></script>
+  <link rel="stylesheet" href="admin.css?v=20261229-3" />
+  <link rel="stylesheet" href="admin-dark.css?v=20261229-3" />
+  <script src="theme.js?v=20261229-3" defer></script>
 </head>
 <body>
   <div class="admin-shell">
@@ -330,7 +330,170 @@
             </div>
           </div>
 
-          <div class="settings-actions">
+                    <div class="settings-card">
+            <h2 class="settings-card-title">صور الموقع</h2>
+            <p class="form-note" style="margin-bottom:14px">غيّر أي صورة في الموقع من هنا (الهيرو، الأقسام، من نحن، صالة العرض...). حط رابط صورة أو ارفع صورة من جهازك، وبعدين اضغط “حفظ إعدادات الموقع”. سيب الحقل فاضي لو عايز ترجع للصورة الافتراضية.</p>
+            <div class="site-images-admin-grid" id="siteImagesAdminGrid">
+              <div class="site-image-admin-item" data-site-image-item="hero_bg">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_hero_bg" data-site-image-preview="hero_bg" alt="صورة الهيرو (الخلفية الرئيسية)" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_hero_bg">صورة الهيرو (الخلفية الرئيسية)</label>
+                  <input class="field-input site-image-url" id="siteImageInput_hero_bg" data-site-image-key="hero_bg" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="hero_bg" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="hero_bg">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_hero_bg"></span>
+                </div>
+              </div>
+              <div class="site-image-admin-item" data-site-image-item="cat_mattresses">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_cat_mattresses" data-site-image-preview="cat_mattresses" alt="صورة قسم المراتب" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_cat_mattresses">صورة قسم المراتب</label>
+                  <input class="field-input site-image-url" id="siteImageInput_cat_mattresses" data-site-image-key="cat_mattresses" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="cat_mattresses" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="cat_mattresses">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_cat_mattresses"></span>
+                </div>
+              </div>
+              <div class="site-image-admin-item" data-site-image-item="cat_pillows">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_cat_pillows" data-site-image-preview="cat_pillows" alt="صورة قسم المخدات" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_cat_pillows">صورة قسم المخدات</label>
+                  <input class="field-input site-image-url" id="siteImageInput_cat_pillows" data-site-image-key="cat_pillows" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="cat_pillows" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="cat_pillows">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_cat_pillows"></span>
+                </div>
+              </div>
+              <div class="site-image-admin-item" data-site-image-item="cat_bedding">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_cat_bedding" data-site-image-preview="cat_bedding" alt="صورة قسم المفروشات" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_cat_bedding">صورة قسم المفروشات</label>
+                  <input class="field-input site-image-url" id="siteImageInput_cat_bedding" data-site-image-key="cat_bedding" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="cat_bedding" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="cat_bedding">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_cat_bedding"></span>
+                </div>
+              </div>
+              <div class="site-image-admin-item" data-site-image-item="comfort">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_comfort" data-site-image-preview="comfort" alt="صورة قسم “راحة تثق بها”" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_comfort">صورة قسم “راحة تثق بها”</label>
+                  <input class="field-input site-image-url" id="siteImageInput_comfort" data-site-image-key="comfort" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="comfort" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="comfort">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_comfort"></span>
+                </div>
+              </div>
+              <div class="site-image-admin-item" data-site-image-item="promo_banner">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_promo_banner" data-site-image-preview="promo_banner" alt="صورة بانر العروض" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_promo_banner">صورة بانر العروض</label>
+                  <input class="field-input site-image-url" id="siteImageInput_promo_banner" data-site-image-key="promo_banner" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="promo_banner" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="promo_banner">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_promo_banner"></span>
+                </div>
+              </div>
+              <div class="site-image-admin-item" data-site-image-item="feature_pillows">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_feature_pillows" data-site-image-preview="feature_pillows" alt="صورة كارت المخدات (المزايا)" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_feature_pillows">صورة كارت المخدات (المزايا)</label>
+                  <input class="field-input site-image-url" id="siteImageInput_feature_pillows" data-site-image-key="feature_pillows" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="feature_pillows" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="feature_pillows">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_feature_pillows"></span>
+                </div>
+              </div>
+              <div class="site-image-admin-item" data-site-image-item="feature_bedding">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_feature_bedding" data-site-image-preview="feature_bedding" alt="صورة كارت المفروشات (المزايا)" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_feature_bedding">صورة كارت المفروشات (المزايا)</label>
+                  <input class="field-input site-image-url" id="siteImageInput_feature_bedding" data-site-image-key="feature_bedding" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="feature_bedding" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="feature_bedding">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_feature_bedding"></span>
+                </div>
+              </div>
+              <div class="site-image-admin-item" data-site-image-item="feature_topper">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_feature_topper" data-site-image-preview="feature_topper" alt="صورة كارت التوبير (المزايا)" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_feature_topper">صورة كارت التوبير (المزايا)</label>
+                  <input class="field-input site-image-url" id="siteImageInput_feature_topper" data-site-image-key="feature_topper" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="feature_topper" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="feature_topper">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_feature_topper"></span>
+                </div>
+              </div>
+              <div class="site-image-admin-item" data-site-image-item="feature_lifestyle">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_feature_lifestyle" data-site-image-preview="feature_lifestyle" alt="صورة ستايل الحياة (المزايا)" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_feature_lifestyle">صورة ستايل الحياة (المزايا)</label>
+                  <input class="field-input site-image-url" id="siteImageInput_feature_lifestyle" data-site-image-key="feature_lifestyle" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="feature_lifestyle" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="feature_lifestyle">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_feature_lifestyle"></span>
+                </div>
+              </div>
+              <div class="site-image-admin-item" data-site-image-item="about_main">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_about_main" data-site-image-preview="about_main" alt="صورة من نحن (الكبيرة)" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_about_main">صورة من نحن (الكبيرة)</label>
+                  <input class="field-input site-image-url" id="siteImageInput_about_main" data-site-image-key="about_main" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="about_main" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="about_main">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_about_main"></span>
+                </div>
+              </div>
+              <div class="site-image-admin-item" data-site-image-item="about_inset">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_about_inset" data-site-image-preview="about_inset" alt="صورة من نحن (الصغيرة)" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_about_inset">صورة من نحن (الصغيرة)</label>
+                  <input class="field-input site-image-url" id="siteImageInput_about_inset" data-site-image-key="about_inset" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="about_inset" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="about_inset">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_about_inset"></span>
+                </div>
+              </div>
+              <div class="site-image-admin-item" data-site-image-item="visit_showroom">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_visit_showroom" data-site-image-preview="visit_showroom" alt="صورة صالة العرض / الزيارة" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_visit_showroom">صورة صالة العرض / الزيارة</label>
+                  <input class="field-input site-image-url" id="siteImageInput_visit_showroom" data-site-image-key="visit_showroom" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="visit_showroom" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="visit_showroom">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_visit_showroom"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+<div class="settings-actions">
             <button type="submit" class="btn btn-primary" id="saveSettingsBtn">حفظ إعدادات الموقع</button>
             <span class="form-note" id="settingsNote"></span>
           </div>

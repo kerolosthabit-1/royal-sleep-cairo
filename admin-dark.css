@@ -111,3 +111,7 @@ html[data-theme="dark"] .order-timeline-step.current { border-color: var(--gold)
 html[data-theme="dark"] .order-timeline-step.current .order-timeline-dot { background: var(--gold); color: #141618; }
 html[data-theme="dark"] .order-timeline.is-cancelled { color: #E39898; }
 html[data-theme="dark"] .order-whatsapp-box { border-color: rgba(94,138,100,.38); background: rgba(94,138,100,.12); }
+
+html[data-theme="dark"] .site-image-admin-item{background:#1A1B1D;border-color:#2E2F32}
+html[data-theme="dark"] .site-image-admin-preview{background:#232527;border-color:#3A3C40}
+html[data-theme="dark"] .site-image-status{color:#A8A6A1}

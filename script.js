@@ -771,9 +771,11 @@ function openCompare(){
           announcementText: cachedSettings.announcement_text || CONFIG.announcementText,
           facebookUrl: cachedSettings.facebook_url || '',
           instagramUrl: cachedSettings.instagram_url || '',
-          tiktokUrl: cachedSettings.tiktok_url || ''
+          tiktokUrl: cachedSettings.tiktok_url || '',
+          siteImages: (cachedSettings.site_images && typeof cachedSettings.site_images === 'object') ? cachedSettings.site_images : {}
         });
         applyShippingSettings(cachedSettings);
+        applySiteImages(cachedSettings.site_images);
       }
       const cachedProducts = readCache(CACHE_PRODUCTS);
       if (Array.isArray(cachedProducts) && cachedProducts.length) {
@@ -805,9 +807,11 @@ function openCompare(){
       announcementText: data.announcement_text || CONFIG.announcementText,
       facebookUrl: data.facebook_url || '',
       instagramUrl: data.instagram_url || '',
-      tiktokUrl: data.tiktok_url || ''
+      tiktokUrl: data.tiktok_url || '',
+      siteImages: (data.site_images && typeof data.site_images === 'object') ? data.site_images : {}
     });
     applyShippingSettings(data);
+    applySiteImages(data.site_images);
   }
 
   async function loadRemoteProducts() {
@@ -848,6 +852,32 @@ function openCompare(){
     }
   }
 
+
+  const SITE_IMAGE_DEFAULTS = {
+    hero_bg: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?q=80&w=2000&auto=format&fit=crop',
+    cat_mattresses: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?q=80&w=1400&auto=format&fit=crop',
+    cat_pillows: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?q=80&w=1200&auto=format&fit=crop',
+    cat_bedding: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=1200&auto=format&fit=crop',
+    comfort: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop',
+    promo_banner: 'https://images.unsplash.com/photo-1618221118493-9cfa1a1c00da?q=80&w=1800&auto=format&fit=crop',
+    feature_pillows: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?q=80&w=600&auto=format&fit=crop',
+    feature_bedding: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=600&auto=format&fit=crop',
+    feature_topper: 'https://images.unsplash.com/photo-1631049035182-249067d7618e?q=80&w=600&auto=format&fit=crop',
+    feature_lifestyle: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1200&auto=format&fit=crop',
+    about_main: 'https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?q=80&w=1200&auto=format&fit=crop',
+    about_inset: 'https://images.unsplash.com/photo-1615874959474-d609969a20ed?q=80&w=800&auto=format&fit=crop',
+    visit_showroom: 'https://images.unsplash.com/photo-1618219740975-d40978bb7378?q=80&w=1400&auto=format&fit=crop'
+  };
+  function applySiteImages(map) {
+    const m = (map && typeof map === 'object') ? map : {};
+    document.querySelectorAll('[data-site-image]').forEach((img) => {
+      const key = img.getAttribute('data-site-image');
+      if (!key) return;
+      const val = typeof m[key] === 'string' ? m[key].trim() : '';
+      const src = val || SITE_IMAGE_DEFAULTS[key] || img.getAttribute('src') || '';
+      if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
+    });
+  }
   // -----------------------------
   // Hydrate site info from config
   // -----------------------------
@@ -916,6 +946,7 @@ function openCompare(){
     if (CONFIG.facebookUrl) setSocial('a[aria-label="فيسبوك"]', CONFIG.facebookUrl);
     if (CONFIG.instagramUrl) setSocial('a[aria-label="انستجرام"]', CONFIG.instagramUrl);
     if (CONFIG.tiktokUrl) setSocial('a[aria-label="تيك توك"]', CONFIG.tiktokUrl);
+    applySiteImages(CONFIG.siteImages);
   }
 
   // -----------------------------

@@ -871,3 +871,16 @@ a.action-btn { display:inline-block; text-decoration:none; line-height:1.4; }
 .order-whatsapp-box { margin:0 0 14px; padding:14px; border:1px solid #D8E6D0; border-radius:12px; background:#F5FAF3; }
 .order-whatsapp-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
 .order-whatsapp-box textarea { width:100%; resize:vertical; font-size:13px; }
+
+
+/* Site images editor */
+.site-images-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.site-image-admin-item{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start;border:1px solid #e8e1d7;background:#faf8f5;padding:12px;border-radius:12px}
+.site-image-admin-preview{width:110px;height:110px;border-radius:10px;overflow:hidden;background:#e9e4dc;border:1px solid #e1d9cd}
+.site-image-admin-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.site-image-admin-body{display:flex;flex-direction:column;gap:8px;min-width:0}
+.site-image-admin-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.site-image-upload-btn{cursor:pointer}
+.site-image-status{min-height:1.2em}
+@media (max-width:900px){.site-images-admin-grid{grid-template-columns:1fr}}
+@media (max-width:560px){.site-image-admin-item{grid-template-columns:1fr}.site-image-admin-preview{width:100%;height:180px}}

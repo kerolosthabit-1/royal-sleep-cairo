@@ -13,9 +13,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <script>try{var t=localStorage.getItem('rs_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="styles.css?v=20261229-2" />
-  <link rel="stylesheet" href="dark.css?v=20261229-2" />
-  <script src="theme.js?v=20261229-2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=20261229-3" />
+  <link rel="stylesheet" href="dark.css?v=20261229-3" />
+  <script src="theme.js?v=20261229-3" defer></script>
   <meta property="og:title" content="رويال سليب | مراتب فاخرة في مصر">
   <meta property="og:description" content="مراتب فاخرة بتصنيع مصري وجودة عالية. اطلب من الموقع بسهولة مع توصيل لكل المحافظات.">
   <meta property="og:type" content="website">
@@ -104,7 +104,7 @@
   <!-- Hero -->
   <section class="hero" id="home">
     <div class="hero-media" aria-hidden="true">
-      <img class="hero-img" src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?q=80&w=2000&auto=format&fit=crop" alt="" fetchpriority="high" decoding="async">
+      <img class="hero-img" id="siteImgHeroBg" data-site-image="hero_bg" src="https://images.unsplash.com/photo-1616594039964-ae9021a400a0?q=80&w=2000&auto=format&fit=crop" alt="" fetchpriority="high" decoding="async">
       <div class="hero-overlay"></div>
       <div class="hero-overlay-soft"></div>
     </div>
@@ -211,7 +211,7 @@
       <div class="collections-grid">
         <a class="collection-card reveal" href="#mattresses" data-collection="mattresses">
           <div class="collection-media">
-            <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?q=80&w=1400&auto=format&fit=crop" alt="مرتبة فاخرة في غرفة نوم هادئة" loading="lazy" decoding="async">
+            <img data-site-image="cat_mattresses" src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?q=80&w=1400&auto=format&fit=crop" alt="مرتبة فاخرة في غرفة نوم هادئة" loading="lazy" decoding="async">
           </div>
           <div class="collection-overlay"></div>
           <div class="collection-content">
@@ -228,7 +228,7 @@
 
         <a class="collection-card reveal" href="#pillows">
           <div class="collection-media">
-            <img src="https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?q=80&w=1200&auto=format&fit=crop" alt="مخدات فاخرة مريحة" loading="lazy" decoding="async">
+            <img data-site-image="cat_pillows" src="https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?q=80&w=1200&auto=format&fit=crop" alt="مخدات فاخرة مريحة" loading="lazy" decoding="async">
           </div>
           <div class="collection-overlay"></div>
           <div class="collection-content">
@@ -245,7 +245,7 @@
 
         <a class="collection-card reveal" href="#bedding">
           <div class="collection-media">
-            <img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=1200&auto=format&fit=crop" alt="مفروشات غرف نوم أنيقة" loading="lazy" decoding="async">
+            <img data-site-image="cat_bedding" src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=1200&auto=format&fit=crop" alt="مفروشات غرف نوم أنيقة" loading="lazy" decoding="async">
           </div>
           <div class="collection-overlay"></div>
           <div class="collection-content">
@@ -268,7 +268,7 @@
     <div class="craft-layout">
       <div class="craft-media reveal">
         <div class="craft-media-frame">
-          <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop" alt="غرفة نوم فاخرة بتفاصيل هادئة" loading="lazy" decoding="async">
+          <img data-site-image="comfort" src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?q=80&w=1400&auto=format&fit=crop" alt="غرفة نوم فاخرة بتفاصيل هادئة" loading="lazy" decoding="async">
         </div>
         <div class="craft-badge">
           <span class="craft-badge-top">Royal</span>
@@ -368,7 +368,7 @@
   <!-- Feature Banner -->
   <section class="feature-banner">
     <div class="feature-banner-media" aria-hidden="true">
-      <img src="https://images.unsplash.com/photo-1618221118493-9cfa1a1c00da?q=80&w=1800&auto=format&fit=crop" alt="" loading="lazy" decoding="async">
+      <img data-site-image="promo_banner" src="https://images.unsplash.com/photo-1618221118493-9cfa1a1c00da?q=80&w=1800&auto=format&fit=crop" alt="" loading="lazy" decoding="async">
       <div class="feature-banner-overlay"></div>
     </div>
     <div class="container feature-banner-inner">
@@ -399,7 +399,7 @@
           <div class="comfort-list">
             <a class="comfort-item reveal" href="#contact" id="bedding">
               <div class="comfort-item-media">
-                <img src="https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?q=80&w=600&auto=format&fit=crop" alt="مخدات مريحة" loading="lazy" decoding="async">
+                <img data-site-image="feature_pillows" src="https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?q=80&w=600&auto=format&fit=crop" alt="مخدات مريحة" loading="lazy" decoding="async">
               </div>
               <div class="comfort-item-body">
                 <p class="comfort-item-kicker">دعم الرقبة والرأس</p>
@@ -412,7 +412,7 @@
             </a>
             <a class="comfort-item reveal" href="#contact">
               <div class="comfort-item-media">
-                <img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=600&auto=format&fit=crop" alt="مفروشات غرفة نوم" loading="lazy" decoding="async">
+                <img data-site-image="feature_bedding" src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=600&auto=format&fit=crop" alt="مفروشات غرفة نوم" loading="lazy" decoding="async">
               </div>
               <div class="comfort-item-body">
                 <p class="comfort-item-kicker">دفء وأناقة</p>
@@ -425,7 +425,7 @@
             </a>
             <a class="comfort-item reveal" href="#contact">
               <div class="comfort-item-media">
-                <img src="https://images.unsplash.com/photo-1631049035182-249067d7618e?q=80&w=600&auto=format&fit=crop" alt="توبر مرتبة" loading="lazy" decoding="async">
+                <img data-site-image="feature_topper" src="https://images.unsplash.com/photo-1631049035182-249067d7618e?q=80&w=600&auto=format&fit=crop" alt="توبر مرتبة" loading="lazy" decoding="async">
               </div>
               <div class="comfort-item-body">
                 <p class="comfort-item-kicker">طبقة راحة إضافية</p>
@@ -440,7 +440,7 @@
         </div>
         <div class="comfort-visual reveal">
           <div class="comfort-visual-frame">
-            <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1200&auto=format&fit=crop" alt="غرفة نوم هادئة بتصميم فاخر" loading="lazy" decoding="async">
+            <img data-site-image="feature_lifestyle" src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1200&auto=format&fit=crop" alt="غرفة نوم هادئة بتصميم فاخر" loading="lazy" decoding="async">
             <div class="comfort-visual-note">
               <span class="comfort-visual-note-big">كل ليلة</span>
               <span class="comfort-visual-note-small">بداية جديدة</span>
@@ -497,10 +497,10 @@
     <div class="container about-layout">
       <div class="about-media">
         <div class="about-media-main reveal">
-          <img src="https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?q=80&w=1200&auto=format&fit=crop" alt="تفاصيل غرفة نوم فاخرة من رويال سليب" loading="lazy" decoding="async">
+          <img data-site-image="about_main" src="https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?q=80&w=1200&auto=format&fit=crop" alt="تفاصيل غرفة نوم فاخرة من رويال سليب" loading="lazy" decoding="async">
         </div>
         <div class="about-media-inset reveal">
-          <img src="https://images.unsplash.com/photo-1615874959474-d609969a20ed?q=80&w=800&auto=format&fit=crop" alt="خامات وأقمشة فاخرة" loading="lazy" decoding="async">
+          <img data-site-image="about_inset" src="https://images.unsplash.com/photo-1615874959474-d609969a20ed?q=80&w=800&auto=format&fit=crop" alt="خامات وأقمشة فاخرة" loading="lazy" decoding="async">
         </div>
         <div class="about-experience">
           <span class="about-experience-num">10</span>
@@ -624,7 +624,7 @@
     <div class="container showroom-layout">
       <div class="showroom-media reveal">
         <div class="showroom-media-frame">
-          <img src="https://images.unsplash.com/photo-1618219740975-d40978bb7378?q=80&w=1400&auto=format&fit=crop" alt="صالة عرض مراتب فاخرة" loading="lazy" decoding="async">
+          <img data-site-image="visit_showroom" src="https://images.unsplash.com/photo-1618219740975-d40978bb7378?q=80&w=1400&auto=format&fit=crop" alt="صالة عرض مراتب فاخرة" loading="lazy" decoding="async">
           <div class="showroom-media-overlay"></div>
           <div class="showroom-media-caption">
             <p class="showroom-media-caption-title">جرّب الراحة بنفسك</p>
