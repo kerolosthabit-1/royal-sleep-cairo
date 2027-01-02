@@ -644,7 +644,8 @@ function openCompare(){
     $$('[data-wish-add]', body).forEach(btn => btn.addEventListener('click', () => {
       const p = PRODUCTS.find(x => x.id === btn.getAttribute('data-wish-add'));
       if (!p) return;
-      addToCart(p, '', Number(p.price) || 0);
+      const d = applySiteDiscount(Number(p.price) || 0);
+      addToCart(p, '', d.pct ? d.price : (Number(p.price) || 0));
       showToast('تمت إضافة المنتج إلى السلة');
     }));
     $$('[data-wish-remove]', body).forEach(btn => btn.addEventListener('click', () => toggleWishlist(btn.getAttribute('data-wish-remove'))));
@@ -2389,7 +2390,8 @@ function formatPrice(n) {
         if (active && active.classList.contains('is-unavailable')) { showToast('هذا المقاس غير متاح حالياً — سجّل تنبيه عند التوفر'); return; }
         const before = cartCount();
         const selectedPrice = active ? Number(active.getAttribute('data-size-price')) : null;
-        addToCart(product, size, (selectedPrice!=null && !Number.isNaN(selectedPrice)) ? selectedPrice : (Number(product.price)||0));
+        const baseFallback = applySiteDiscount(Number(product.price)||0);
+        addToCart(product, size, (selectedPrice!=null && !Number.isNaN(selectedPrice)) ? selectedPrice : (baseFallback.pct ? baseFallback.price : (Number(product.price)||0)));
         if (cartCount() > before) closeProductModal();
       });
     });
