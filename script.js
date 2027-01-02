@@ -29,7 +29,8 @@
     shippingCairoGiza: 150,
     shippingNear: 250,
     shippingFar: 350,
-    shippingFreeOver: null
+    shippingFreeOver: null,
+    siteDiscountPercent: 0
   };
   const _existingConfig = (() => { try { return (0, eval)("typeof SITE_CONFIG !== 'undefined' ? SITE_CONFIG : undefined"); } catch { return undefined; } })();
   const _existingProducts = (() => { try { return (0, eval)("typeof PRODUCTS !== 'undefined' ? PRODUCTS : undefined"); } catch { return undefined; } })();
@@ -771,6 +772,8 @@ function openCompare(){
     CONFIG.shippingFreeOver = (row.shipping_free_over === undefined)
       ? CONFIG.shippingFreeOver
       : (row.shipping_free_over === null || row.shipping_free_over === '' ? null : pick(row.shipping_free_over, null));
+    CONFIG.siteDiscountPercent = pick(row.site_discount_percent, CONFIG.siteDiscountPercent || 0);
+    if (CONFIG.siteDiscountPercent > 100) CONFIG.siteDiscountPercent = 100;
   }
 
   const CACHE_SETTINGS='rs_cache_settings_v1';
@@ -1105,7 +1108,15 @@ function openCompare(){
   // -----------------------------
   const productsGrid = $('productsGrid');
 
-    function normalizeSizeVariants(p) {
+    function applySiteDiscount(price) {
+    const pct = Math.max(0, Math.min(100, Number(CONFIG.siteDiscountPercent) || 0));
+    const p0 = Number(price) || 0;
+    if (!pct || p0 <= 0) return { price: p0, oldPrice: null, pct: 0 };
+    const discounted = Math.round(p0 * (100 - pct));
+    return { price: discounted, oldPrice: p0, pct: pct };
+  }
+
+  function normalizeSizeVariants(p) {
     const raw = Array.isArray(p.sizes) ? p.sizes : [];
     const base = Number(p.price) || 0;
     const baseOld = (p.oldPrice !== undefined && p.oldPrice !== null && p.oldPrice !== '') ? Number(p.oldPrice) : null;
@@ -1117,35 +1128,30 @@ function openCompare(){
       }
       if (entry && typeof entry === 'object') {
         const label = String(entry.label || entry.size || entry.name || '').trim();
-        const price = Number(entry.price ?? entry.value ?? base) || base;
-        const oldPrice = (entry.oldPrice !== undefined && entry.oldPrice !== null && entry.oldPrice !== '') ? Number(entry.oldPrice) : null;
+        let price = Number(entry.price ?? entry.value ?? base) || base;
+        let oldPrice = (entry.oldPrice !== undefined && entry.oldPrice !== null && entry.oldPrice !== '') ? Number(entry.oldPrice) : null;
+        const d = applySiteDiscount(price);
+        if (d.pct) { oldPrice = (oldPrice && oldPrice > d.price) ? oldPrice : d.oldPrice; price = d.price; }
         const qty = (entry.qty === undefined || entry.qty === null || entry.qty === '') ? null : Math.max(0, Math.floor(Number(entry.qty)));
         return { label, price, oldPrice, qty };
       }
       const str = String(entry || '').trim();
-      if (!str) return null;
-      // supports: "100x195=3500", "100x195:3500", "100x195|3500", "100x195 - 3500"
-      const m = str.match(/^(.+?)(?:\s*(?:=|:|\||-)\s*)(\d+(?:\.\d+)?)(?:\s*(?:\||,)\s*(\d+(?:\.\d+)?))?\s*$/);
+      const m = str.match(/^(.*?)(?:\s*[=:|\-]\s*)(\d+(?:\.\d+)?)(?:\s*[|,]\s*(\d+(?:\.\d+)?))?$/);
       if (m) {
-        return {
-          label: m[1].trim(),
-          price: Number(m[2]) || base,
-          oldPrice: m[3] ? (Number(m[3]) || null) : null,
-          qty: null
-        };
+        let price = Number(m[2]) || base;
+        let oldPrice = m[3] ? (Number(m[3]) || null) : null;
+        const d = applySiteDiscount(price);
+        if (d.pct) { oldPrice = (oldPrice && oldPrice > d.price) ? oldPrice : d.oldPrice; price = d.price; }
+        return { label: m[1].trim(), price, oldPrice, qty: null };
       }
-      return { label: str, price: base, oldPrice: baseOld, qty: null };
-    }).filter(v => v && v.label);
+      let price = base;
+      let oldPrice = baseOld;
+      const d = applySiteDiscount(price);
+      if (d.pct) { oldPrice = (oldPrice && oldPrice > d.price) ? oldPrice : d.oldPrice; price = d.price; }
+      return { label: str, price, oldPrice, qty: null };
+    }).filter(v => v.label);
   }
-  function sizeQtyLabel(v){
-    if (!v || v.qty === null || v.qty === undefined || v.qty === '') return '';
-    const q = Number(v.qty);
-    if (!Number.isFinite(q)) return '';
-    if (q <= 0) return '<small class="size-qty-note">(غير متاح)</small>';
-    if (q === 1) return '<small class="size-qty-note">(آخر قطعة)</small>';
-    if (q <= 3) return '<small class="size-qty-note">(متبقي ' + q + ')</small>';
-    return '';
-  }
+
   function isVariantOut(v){ return !!(v && v.qty !== null && v.qty !== undefined && v.qty !== '' && Number(v.qty) <= 0); }
 
   function productMinPrice(p, variants) {
@@ -1190,9 +1196,14 @@ function formatPrice(n) {
     const badge = p.badge ? '<div class="product-badge ' + esc(p.badgeClass || '') + '">' + esc(p.badge) + '</div>' : '';
     const variants = normalizeSizeVariants(p);
     const hasVariants = variants.length > 0;
-    const displayPrice = hasVariants ? productMinPrice(p, variants) : (Number(p.price) || 0);
-    const oldPrice = !hasVariants && p.oldPrice ? Number(p.oldPrice) : null;
-    const discountPct = (oldPrice && displayPrice && oldPrice > displayPrice) ? Math.round(((oldPrice - displayPrice) / oldPrice) * 100) : 0;
+    let displayPrice = hasVariants ? productMinPrice(p, variants) : (Number(p.price) || 0);
+    let oldPrice = !hasVariants && p.oldPrice ? Number(p.oldPrice) : null;
+    if (!hasVariants) {
+      const d = applySiteDiscount(displayPrice);
+      if (d.pct) { oldPrice = (oldPrice && oldPrice > d.price) ? oldPrice : d.oldPrice; displayPrice = d.price; }
+    }
+    const sitePct = Math.max(0, Math.min(100, Number(CONFIG.siteDiscountPercent) || 0));
+    const discountPct = sitePct || ((oldPrice && displayPrice && oldPrice > displayPrice) ? Math.round(((oldPrice - displayPrice) / oldPrice) * 100) : 0);
     const out = String(p.stockStatus || 'in_stock') === 'out_of_stock' || allVariantsOut(p);
     const pricePrefix = hasVariants ? 'يبدأ من' : 'السعر';
     const sizeButtons = variants.map(function(v){
@@ -1320,7 +1331,9 @@ function formatPrice(n) {
 
   function productDisplayPrice(p){
     const variants = normalizeSizeVariants(p);
-    return variants.length ? productMinPrice(p, variants) : (Number(p.price)||0);
+    if (variants.length) return productMinPrice(p, variants);
+    const d = applySiteDiscount(Number(p.price)||0);
+    return d.pct ? d.price : (Number(p.price)||0);
   }
 
   function populateSizeFilter(){
@@ -1614,10 +1627,13 @@ function formatPrice(n) {
   function addToCart(product, size, priceOverride) {
     const variants = normalizeSizeVariants(product);
     const chosen = variants.find(v => v.label === (size || ''));
-    if (chosen && isVariantOut(chosen)) { showToast('هذا المقاس غير متاح حالياً'); return; }
+    if (chosen && isVariantOut(chosen)) { showToast('??? ?????? ??? ???? ??????'); return; }
+    const basePrice = Number(product.price) || 0;
+    const disc = applySiteDiscount(basePrice);
+    const fallbackPrice = (disc.pct ? disc.price : basePrice);
     const finalPrice = (priceOverride !== undefined && priceOverride !== null && priceOverride !== '')
       ? (Number(priceOverride) || 0)
-      : (Number(product.price) || 0);
+      : (chosen ? (Number(chosen.price) || 0) : fallbackPrice);
     const key = product.id + '::' + (size || '') + '::' + finalPrice;
     const existing = cart.find((i) => i.key === key);
     if (existing) {
@@ -2265,7 +2281,7 @@ function formatPrice(n) {
       + '<h2 class="product-name">'+esc(p.name)+'</h2>'
       + (out?'<div class="stock-badge out">غير متاح حالياً</div>':'')
       + '<p class="product-tagline" style="white-space:pre-line">'+esc(p.tagline||'')+'</p>'
-      + '<div class="product-meta" style="margin:14px 0"><span class="product-price" id="price-'+esc(p.id)+'-modal"><span class="price-prefix">'+(hasVariants?'يبدأ من':'السعر')+'</span> <strong class="price-amount">'+formatPrice(displayPrice)+'</strong> <span class="price-currency">'+esc(CONFIG.currency||'ج.م')+'</span></span></div>'
+      + '<div class="product-meta" style="margin:14px 0"><span class="product-price" id="price-'+esc(p.id)+'-modal"><span class="price-prefix">'+(hasVariants?'???? ??':'?????')+'</span> <strong class="price-amount">'+formatPrice(displayPrice)+'</strong> <span class="price-currency">'+esc(CONFIG.currency||'?.?')+'</span>' + ((oldPrice && oldPrice > displayPrice) ? ' <span class="price-old">'+formatPrice(oldPrice)+' '+esc(CONFIG.currency||'?.?')+'</span>' : '') + (discountPct ? ' <span class="price-save">??? '+discountPct+'%</span>' : '') + '</span></div>'
       + '<div class="product-actions">'+sizeSelect
       + '<button type="button" class="btn btn-primary product-add" data-add="'+esc(p.id)+'" '+(out?'disabled':'')+'><span>'+(out?'غير متوفر حالياً':'أضف للسلة')+'</span></button>'
       + '<button type="button" class="btn btn-light" id="modalCompareBtn">'+(inCompare(p.id)?'ضمن المقارنة':'أضف للمقارنة')+'</button>'

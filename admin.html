@@ -7,14 +7,14 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>لوحة التحكم | رويال سليب</title>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261229-4" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261229-5" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>try{var t=localStorage.getItem('rs_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="admin.css?v=20261229-4" />
-  <link rel="stylesheet" href="admin-dark.css?v=20261229-4" />
-  <script src="theme.js?v=20261229-4" defer></script>
+  <link rel="stylesheet" href="admin.css?v=20261229-5" />
+  <link rel="stylesheet" href="admin-dark.css?v=20261229-5" />
+  <script src="theme.js?v=20261229-5" defer></script>
 </head>
 <body>
   <div class="admin-shell">
@@ -297,7 +297,18 @@
             </div>
           </div>
 
-          <div class="settings-card">
+                    <div class="settings-card">
+            <h2 class="settings-card-title">????? ????? ??? ????????</h2>
+            <p class="field-hint" style="margin:0 0 12px;color:#6c655c;font-size:12px;">???? ???? ????? (?? 0 ??? 100). ??????? ???????? ??? ?? ???????? ?? ?????? ?????? ????? ??? ????? ?????? ??? ?????. ????? 0 ?? ????? ?????? ?????.</p>
+            <div class="form-grid">
+              <label class="field">
+                <span class="field-label">???? ????? (%)</span>
+                <input class="field-input" name="site_discount_percent" type="number" min="0" max="100" step="1" placeholder="0" />
+              </label>
+            </div>
+          </div>
+
+<div class="settings-card">
             <h2 class="settings-card-title">الشحن حسب المحافظة</h2>
             <p class="field-hint" style="margin:0 0 12px;color:#6c655c;font-size:12px;">اترك القيمة فارغة لتعطيل احتساب الشحن التلقائي (يظهر «يتم التأكيد»). الشحن المجاني يُطبّق تلقائياً عندما يصل إجمالي المنتجات إلى الحد.</p>
             <div class="form-grid">
@@ -757,7 +768,7 @@
   }
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js?v=20261229-4"></script>
-  <script src="admin.js?v=20261229-4"></script>
+  <script src="supabase-config.js?v=20261229-5"></script>
+  <script src="admin.js?v=20261229-5"></script>
 </body>
 </html>

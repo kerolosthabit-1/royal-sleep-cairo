@@ -1769,6 +1769,7 @@ function csvCell(v) {
       shipping_near: numOrNull((form.elements.namedItem('shipping_near') || {}).value),
       shipping_far: numOrNull((form.elements.namedItem('shipping_far') || {}).value),
       shipping_free_over: numOrNull((form.elements.namedItem('shipping_free_over') || {}).value),
+      site_discount_percent: numOrNull((form.elements.namedItem('site_discount_percent') || {}).value),
     };
   }
 
@@ -1788,6 +1789,7 @@ function csvCell(v) {
         delete oldPayload.shipping_near;
         delete oldPayload.shipping_far;
         delete oldPayload.shipping_free_over;
+        delete oldPayload.site_discount_percent;
         delete oldPayload.site_images;
         result = await state.supabase.from('site_settings').upsert(oldPayload, { onConflict: 'id' });
         if (!result.error) showToast('تم الحفظ. شغّل supabase-upgrade-2.sql لتفعيل رابط التتبع في التنبيهات.');
