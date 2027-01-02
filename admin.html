@@ -7,14 +7,14 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>لوحة التحكم | رويال سليب</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230b0b0b'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='%23C8A96A'%3ER%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261229-4" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script>try{var t=localStorage.getItem('rs_theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <link rel="stylesheet" href="admin.css?v=20261229-3" />
-  <link rel="stylesheet" href="admin-dark.css?v=20261229-3" />
-  <script src="theme.js?v=20261229-3" defer></script>
+  <link rel="stylesheet" href="admin.css?v=20261229-4" />
+  <link rel="stylesheet" href="admin-dark.css?v=20261229-4" />
+  <script src="theme.js?v=20261229-4" defer></script>
 </head>
 <body>
   <div class="admin-shell">
@@ -280,7 +280,7 @@
             <div class="form-grid">
               <label class="field">
                 <span class="field-label">سطر الإعلان (الشريط العلوي)</span>
-                <input class="field-input" name="announcement_text" type="text" placeholder="شحن مجاني على المراتب" />
+                <input class="field-input" name="announcement_text" type="text" placeholder="شحن لكل المحافظات" />
               </label>
               <label class="field">
                 <span class="field-label">نص الضمان</span>
@@ -490,6 +490,45 @@
                   <span class="form-note site-image-status" id="siteImageStatus_visit_showroom"></span>
                 </div>
               </div>
+              <div class="site-image-admin-item" data-site-image-item="og_image">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_og_image" data-site-image-preview="og_image" alt="صورة مشاركة اللينك (OG)" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_og_image">صورة مشاركة اللينك (واتساب / فيسبوك)</label>
+                  <input class="field-input site-image-url" id="siteImageInput_og_image" data-site-image-key="og_image" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="og_image" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="og_image">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_og_image"></span>
+                </div>
+              </div>
+              <div class="site-image-admin-item" data-site-image-item="favicon">
+                <div class="site-image-admin-preview"><img id="siteImagePreview_favicon" data-site-image-preview="favicon" alt="أيقونة الموقع (Favicon)" loading="lazy"></div>
+                <div class="site-image-admin-body">
+                  <label class="field-label" for="siteImageInput_favicon">أيقونة الموقع (Favicon)</label>
+                  <input class="field-input site-image-url" id="siteImageInput_favicon" data-site-image-key="favicon" type="text" placeholder="https://... أو ارفع صورة" />
+                  <div class="site-image-admin-actions">
+                    <label class="btn btn-light site-image-upload-btn">رفع صورة<input type="file" accept="image/*" class="site-image-file" data-site-image-file="favicon" hidden></label>
+                    <button type="button" class="btn btn-ghost site-image-clear" data-site-image-clear="favicon">مسح / رجوع للافتراضي</button>
+                  </div>
+                  <span class="form-note site-image-status" id="siteImageStatus_favicon"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h2 class="settings-card-title">أكواد التتبع والإعلانات (اختياري)</h2>
+            <p class="form-note" style="margin-bottom:12px">سيب الحقلين فاضيين لو مش عايز تفعّل أي تتبع. بعد الحفظ هتشتغل تلقائياً على الموقع.</p>
+            <div class="form-grid">
+              <label class="field">
+                <span class="field-label">Google Analytics 4 (معرّف القياس)</span>
+                <input class="field-input" name="track_ga_id" type="text" placeholder="G-XXXXXXXXXX" dir="ltr" />
+              </label>
+              <label class="field">
+                <span class="field-label">Meta Pixel (رقم الكود)</span>
+                <input class="field-input" name="track_meta_pixel_id" type="text" placeholder="123456789012345" dir="ltr" inputmode="numeric" />
+              </label>
             </div>
           </div>
 
@@ -508,6 +547,16 @@
             <button type="button" class="btn btn-primary" id="addAdminEmailBtn">إضافة إيميل أدمن</button>
           </div>
           <div class="form-note" id="adminEmailsNote" aria-live="polite"></div>
+        </div>
+
+        <div class="settings-card" style="margin-top:18px">
+          <h2 class="settings-card-title">النسخة الاحتياطية والتصدير</h2>
+          <p class="form-note" style="margin-bottom:12px">نزّل نسخة من كل المنتجات والإعدادات عشان تحتفظ بيها، أو صدّر الكتالوج CSV. نسخة الطلبات CSV موجودة في تبويب «الطلبات».</p>
+          <div class="admin-emails-add" style="flex-wrap:wrap">
+            <button type="button" class="btn btn-primary" id="backupJsonBtn">تحميل نسخة احتياطية (JSON)</button>
+            <button type="button" class="btn btn-light" id="exportProductsCsvBtn">تصدير المنتجات CSV</button>
+            <span class="form-note" id="backupNote" aria-live="polite"></span>
+          </div>
         </div>
       </section>
     </main>
@@ -708,7 +757,7 @@
   }
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js?v=20261228-1"></script>
-  <script src="admin.js?v=20261228-1"></script>
+  <script src="supabase-config.js?v=20261229-4"></script>
+  <script src="admin.js?v=20261229-4"></script>
 </body>
 </html>

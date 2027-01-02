@@ -3351,6 +3351,7 @@ body.modal-open {
 #checkoutShippingHint{margin-top:6px;color:#6d6862}
 .product-modal-body .product-actions{display:grid;gap:12px}
 .product-modal-body .size-options{margin-bottom:8px}
+.custom-size-link{border-style:dashed;text-align:center}
 
 /* ============================================================
    Customer order tracking / wishlist / checkout success

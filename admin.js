@@ -968,6 +968,62 @@ function csvCell(v) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  function downloadFile(content, filename, type) {
+    const url = URL.createObjectURL(new Blob([content], { type }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function exportBackupJson() {
+    setNote('backupNote', 'جاري تجهيز النسخة الاحتياطية...');
+    try {
+      const [productsRes, settingsRes] = await Promise.all([
+        state.supabase.from('products').select('*').order('sort_order', { ascending: true }),
+        state.supabase.from('site_settings').select('*').eq('id', 1).maybeSingle()
+      ]);
+      if (productsRes.error) throw productsRes.error;
+      if (settingsRes.error) throw settingsRes.error;
+      const backup = {
+        app: 'royal-sleep-mattress',
+        exported_at: new Date().toISOString(),
+        settings: settingsRes.data || null,
+        products: Array.isArray(productsRes.data) ? productsRes.data : []
+      };
+      downloadFile(JSON.stringify(backup, null, 2), 'royal-sleep-backup-' + new Date().toISOString().slice(0, 10) + '.json', 'application/json;charset=utf-8');
+      setNote('backupNote', 'تم تحميل النسخة الاحتياطية (' + backup.products.length + ' منتج).', 'success');
+      showToast('تم تحميل النسخة الاحتياطية');
+    } catch (err) {
+      console.error(err);
+      setNote('backupNote', 'فشل التصدير: ' + (err.message || err), 'error');
+    }
+  }
+
+  async function exportProductsCsv() {
+    setNote('backupNote', 'جاري تصدير المنتجات...');
+    try {
+      const { data, error } = await state.supabase.from('products').select('*').order('sort_order', { ascending: true });
+      if (error) throw error;
+      const list = Array.isArray(data) ? data : [];
+      if (!list.length) { setNote('backupNote', 'لا توجد منتجات للتصدير.'); return; }
+      const head = ['المعرّف', 'الاسم', 'التصنيف', 'اسم التصنيف', 'السعر', 'الوصف', 'المقاسات', 'حالة المخزون', 'ظاهر', 'رابط الصورة', 'ترتيب الظهور'];
+      const rows = list.map(p => [
+        p.id, p.name, p.category, p.category_label, p.price, p.tagline,
+        typeof p.sizes === 'string' ? p.sizes : JSON.stringify(p.sizes || []),
+        p.stock_status, p.is_active, p.image_url, p.sort_order
+      ]);
+      const csv = '\uFEFF' + [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+      downloadFile(csv, 'royal-sleep-products-' + new Date().toISOString().slice(0, 10) + '.csv', 'text/csv;charset=utf-8');
+      setNote('backupNote', 'تم تصدير ' + list.length + ' منتج.', 'success');
+      showToast('تم تصدير المنتجات');
+    } catch (err) {
+      console.error(err);
+      setNote('backupNote', 'فشل التصدير: ' + (err.message || err), 'error');
+    }
+  }
+
   function renderOrders() {
     const tbody = $('ordersTableBody');
     updateStats();
@@ -1573,11 +1629,14 @@ function csvCell(v) {
       shipping_near: s.shipping_near,
       shipping_far: s.shipping_far,
       shipping_free_over: s.shipping_free_over,
+      track_ga_id: (s.site_images && s.site_images.track_ga_id) || '',
+      track_meta_pixel_id: (s.site_images && s.site_images.track_meta_pixel_id) || '',
     };
     Object.keys(map).forEach((key) => {
       const el = form.elements.namedItem(key);
       if (el && map[key] !== undefined && map[key] !== null) el.value = map[key];
     });
+    fillSiteImages(s.site_images);
   }
 
   function numOrNull(v) {
@@ -1588,7 +1647,7 @@ function csvCell(v) {
   }
 
 
-  const SITE_IMAGE_KEYS = ['hero_bg','cat_mattresses','cat_pillows','cat_bedding','comfort','promo_banner','feature_pillows','feature_bedding','feature_topper','feature_lifestyle','about_main','about_inset','visit_showroom'];
+  const SITE_IMAGE_KEYS = ['hero_bg','cat_mattresses','cat_pillows','cat_bedding','comfort','promo_banner','feature_pillows','feature_bedding','feature_topper','feature_lifestyle','about_main','about_inset','visit_showroom','og_image','favicon'];
   const SITE_IMAGE_DEFAULTS = {
     hero_bg: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?q=80&w=2000&auto=format&fit=crop',
     cat_mattresses: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?q=80&w=1400&auto=format&fit=crop',
@@ -1602,12 +1661,20 @@ function csvCell(v) {
     feature_lifestyle: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1200&auto=format&fit=crop',
     about_main: 'https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?q=80&w=1200&auto=format&fit=crop',
     about_inset: 'https://images.unsplash.com/photo-1615874959474-d609969a20ed?q=80&w=800&auto=format&fit=crop',
-    visit_showroom: 'https://images.unsplash.com/photo-1618219740975-d40978bb7378?q=80&w=1400&auto=format&fit=crop'
+    visit_showroom: 'https://images.unsplash.com/photo-1618219740975-d40978bb7378?q=80&w=1400&auto=format&fit=crop',
+    og_image: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?q=80&w=2000&auto=format&fit=crop',
+    favicon: 'favicon.svg?v=20261229-4'
   };
   function collectSiteImages() {
     const out = {};
     SITE_IMAGE_KEYS.forEach((key) => {
       const el = document.querySelector('[data-site-image-key="' + key + '"]');
+      const val = el ? String(el.value || '').trim() : '';
+      if (val) out[key] = val;
+    });
+    const form = $('settingsForm');
+    ['track_ga_id', 'track_meta_pixel_id'].forEach((key) => {
+      const el = form ? form.elements.namedItem(key) : null;
       const val = el ? String(el.value || '').trim() : '';
       if (val) out[key] = val;
     });
@@ -1712,6 +1779,7 @@ function csvCell(v) {
     setNote('settingsNote', 'جارٍ حفظ الإعدادات...');
     try {
       const payload = collectSettingsForm();
+      payload.site_images = collectSiteImages();
       let result = await state.supabase.from('site_settings').upsert(payload, { onConflict: 'id' });
       if (result.error && /column|schema|does not exist|PGRST204|42703/i.test(String(result.error.message || ''))) {
         const oldPayload = Object.assign({}, payload);
@@ -1876,6 +1944,8 @@ function csvCell(v) {
     // Settings
     $('settingsForm').addEventListener('submit', saveSettings);
     bindSiteImageInputs();
+    $('backupJsonBtn')?.addEventListener('click', exportBackupJson);
+    $('exportProductsCsvBtn')?.addEventListener('click', exportProductsCsv);
     const addAdminBtn = $('addAdminEmailBtn');
     if (addAdminBtn) addAdminBtn.addEventListener('click', addAdminEmail);
 

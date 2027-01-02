@@ -285,6 +285,32 @@ function openCompare(){
     return 'https://wa.me/' + num + (text ? '?text=' + encodeURIComponent(text) : '');
   }
 
+  function customSizeWhatsappLink(product, selectedSize) {
+    const name = (product && product.name) || 'منتج من رويال سليب';
+    const msg = 'مرحباً رويال سليب، عايز أستفسر عن مقاس خاص لـ: ' + name
+      + (selectedSize ? '\nالمقاس المتاح حالياً: ' + selectedSize : '')
+      + '\nالمقاس اللي محتاجه: ...\nهل متوفر وتصنيع حسب الطلب؟';
+    return whatsappInquiryLink(msg);
+  }
+
+  function orderConfirmationWhatsappText(data, orderId, items, total) {
+    const lines = [
+      'مرحباً رويال سليب، أكّدت طلبي رقم ' + (orderId || '-') + ' على الموقع:',
+      'الاسم: ' + (data.fullName || '-'),
+      'الهاتف: ' + (data.phone || '-'),
+      'المدينة: ' + (data.city || '-'),
+      'العنوان: ' + (data.address || '-'),
+      'المنتجات:'
+    ];
+    (Array.isArray(items) ? items : []).forEach((i) => {
+      lines.push('- ' + (i.name || 'منتج') + (i.size ? ' (' + i.size + ')' : '') + ' × ' + Number(i.qty || 1) + ' — ' + money((Number(i.price) || 0) * (Number(i.qty) || 1)));
+    });
+    lines.push('الإجمالي: ' + money(total));
+    if (data.notes) lines.push('ملاحظات: ' + data.notes);
+    lines.push('من فضلكم تأكدوا من التفاصيل وموعد التوصيل. شكراً!');
+    return lines.join('\n');
+  }
+
   async function copyText(text) {
     try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch {}
     try {
@@ -866,8 +892,39 @@ function openCompare(){
     feature_lifestyle: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=1200&auto=format&fit=crop',
     about_main: 'https://images.unsplash.com/photo-1618219908412-a29a1bb7b86e?q=80&w=1200&auto=format&fit=crop',
     about_inset: 'https://images.unsplash.com/photo-1615874959474-d609969a20ed?q=80&w=800&auto=format&fit=crop',
-    visit_showroom: 'https://images.unsplash.com/photo-1618219740975-d40978bb7378?q=80&w=1400&auto=format&fit=crop'
+    visit_showroom: 'https://images.unsplash.com/photo-1618219740975-d40978bb7378?q=80&w=1400&auto=format&fit=crop',
+    og_image: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?q=80&w=2000&auto=format&fit=crop',
+    favicon: 'favicon.svg?v=20261229-4'
   };
+  const _trackingLoaded = {};
+  function applyTrackingCodes(map) {
+    const m = (map && typeof map === 'object') ? map : {};
+    const ga = typeof m.track_ga_id === 'string' ? m.track_ga_id.trim() : '';
+    if (/^G-[A-Z0-9]{6,}$/i.test(ga) && _trackingLoaded.ga !== ga) {
+      _trackingLoaded.ga = ga;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', ga);
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga);
+      document.head.appendChild(s);
+    }
+    const pixel = typeof m.track_meta_pixel_id === 'string' ? m.track_meta_pixel_id.trim() : '';
+    if (/^\d{6,}$/.test(pixel) && _trackingLoaded.pixel !== pixel && !window.fbq) {
+      _trackingLoaded.pixel = pixel;
+      const n = window.fbq = function(){ n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!window._fbq) window._fbq = n;
+      n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.head.appendChild(s);
+      window.fbq('init', pixel);
+      window.fbq('track', 'PageView');
+    }
+  }
   function applySiteImages(map) {
     const m = (map && typeof map === 'object') ? map : {};
     document.querySelectorAll('[data-site-image]').forEach((img) => {
@@ -877,6 +934,15 @@ function openCompare(){
       const src = val || SITE_IMAGE_DEFAULTS[key] || img.getAttribute('src') || '';
       if (src && img.getAttribute('src') !== src) img.setAttribute('src', src);
     });
+    const ogVal = (typeof m.og_image === 'string' && m.og_image.trim()) ? m.og_image.trim() : SITE_IMAGE_DEFAULTS.og_image;
+    if (ogVal) {
+      document.querySelectorAll('meta[property="og:image"], meta[name="twitter:image"]').forEach((el) => el.setAttribute('content', ogVal));
+    }
+    const favVal = (typeof m.favicon === 'string' && m.favicon.trim()) ? m.favicon.trim() : SITE_IMAGE_DEFAULTS.favicon;
+    if (favVal) {
+      document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((el) => el.setAttribute('href', favVal));
+    }
+    applyTrackingCodes(m);
   }
   // -----------------------------
   // Hydrate site info from config
@@ -2019,7 +2085,7 @@ function formatPrice(n) {
           const codeEl = $('successOrderCode');
           if (codeEl) codeEl.textContent = orderId || '—';
           const waBtn = $('successWhatsappBtn');
-          if (waBtn) waBtn.href = whatsappInquiryLink('استفسار عن الطلب رقم ' + (orderId || rawId));
+          if (waBtn) waBtn.href = whatsappInquiryLink(orderConfirmationWhatsappText(data, orderId || rawId, cart, cartGrandTotal()));
           successCard.hidden = false;
         }
         const placedToken = (result.order && result.order.token) || '';
@@ -2203,6 +2269,7 @@ function formatPrice(n) {
       + '<div class="product-actions">'+sizeSelect
       + '<button type="button" class="btn btn-primary product-add" data-add="'+esc(p.id)+'" '+(out?'disabled':'')+'><span>'+(out?'غير متوفر حالياً':'أضف للسلة')+'</span></button>'
       + '<button type="button" class="btn btn-light" id="modalCompareBtn">'+(inCompare(p.id)?'ضمن المقارنة':'أضف للمقارنة')+'</button>'
+      + '<a class="btn btn-outline custom-size-link" data-custom-size-product="'+esc(p.id)+'" href="'+esc(customSizeWhatsappLink(p, ''))+'" target="_blank" rel="noopener">عايز مقاس خاص؟ ابعتلنا على واتساب</a>'
       + '</div>'
       + (out || variants.some(isVariantOut) ? '<div class="stock-notify-block" id="stockNotifyBlock"><p class="stock-notify-title">أخبرني عند توفر المقاس</p><p class="stock-notify-hint">المقاس المختار: <strong id="notifySizeLabel">' + esc(getSelectedSize(p.id) || variants.find(isVariantOut)?.label || 'غير متاح') + '</strong> — سنرسل لك تنبيهاً فور توفره.</p><form class="stock-notify-form" id="stockNotifyForm" data-product-id="' + esc(p.id) + '" data-size-label="' + esc(getSelectedSize(p.id) || variants.find(isVariantOut)?.label || '') + '"><input class="field-input" name="contact" type="text" placeholder="رقم الهاتف أو البريد الإلكتروني" required /><button type="submit" class="btn btn-outline">أخبرني عند التوفر</button><p class="notify-note" aria-live="polite"></p></form></div>' : '')
       + (function(){ const rel=getRelatedProducts(p,3); if(!rel.length) return ''; return '<div class="upsell-box"><h4 class="upsell-title">يتناسب معاه</h4><div class="upsell-list">'+rel.map(function(r){ return '<div class="upsell-item"><div class="upsell-item-main"><img src="'+esc(r.image||'')+'" alt="'+esc(r.name||'')+'" loading="lazy" decoding="async"><div><div class="upsell-item-name">'+esc(r.name||'')+'</div><div class="upsell-item-price">'+(r.hasVariants?'يبدأ من ':'')+formatPrice(r.minPrice)+' '+esc(CONFIG.currency||'ج.م')+'</div></div></div><button type="button" class="btn btn-primary upsell-add" data-upsell-add="'+esc(r.id)+'">إضافة سريعة</button></div>'; }).join('')+'</div><div class="bundle-note">عند طلب مرتبة مع أي ملحق، يُخصم 10% تلقائياً من الملحقات في السلة.</div></div>'; })()
@@ -2282,6 +2349,8 @@ function formatPrice(n) {
         const id = btn.getAttribute('data-size-for'); if(!id) return;
         $$('.size-btn[data-size-for="'+cssEscape(id)+'"]', root).forEach(function(b){ const on=b===btn; b.classList.toggle('is-selected',on); b.setAttribute('aria-pressed', on?'true':'false'); });
         updateProductPriceDisplay(id, root);
+        const csLink = root.querySelector('[data-custom-size-product="'+cssEscape(id)+'"]');
+        if (csLink) csLink.href = customSizeWhatsappLink(getProductById(id), btn.getAttribute('data-size-value') || '');
         if (root === $('productModal')) syncNotifyBlock(root, id);
       });
     });

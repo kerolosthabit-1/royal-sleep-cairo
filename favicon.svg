@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="رويال سليب">
+  <title>رويال سليب | Royal Sleep</title>
+  <rect width="128" height="128" rx="26" fill="#0b0b0b"/>
+  <rect x="8" y="8" width="112" height="112" rx="20" fill="none" stroke="#C8A96A" stroke-width="2" opacity=".65"/>
+  <path d="M64 22l8.5 17.3L92 42.5 78.8 55l3.3 18.8L64 65 45.9 73.8l3.3-18.8L36 42.5l19.5-3.2L64 22z" fill="none" stroke="#C8A96A" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M40 88h48" stroke="#C8A96A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M48 98h32" stroke="#C8A96A" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+  <text x="64" y="80" font-family="Georgia, serif" font-size="26" font-weight="700" text-anchor="middle" fill="#C8A96A">RS</text>
+</svg>
