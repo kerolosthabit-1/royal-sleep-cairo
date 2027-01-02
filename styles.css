@@ -374,6 +374,15 @@ textarea:focus-visible {
   width: 42px;
   height: 42px;
 }
+.brand-mark .brand-logo-img,
+.brand-logo-img {
+  display: block;
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.footer .brand-mark .brand-logo-img { width: 48px; height: 48px; }
 
 .brand-name {
   display: flex;
