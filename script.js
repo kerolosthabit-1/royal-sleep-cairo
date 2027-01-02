@@ -1111,10 +1111,10 @@ function openCompare(){
 
     function applySiteDiscount(price) {
     const pct = Math.max(0, Math.min(100, Number(CONFIG.siteDiscountPercent) || 0));
-    const p0 = Number(price) || 0;
-    if (!pct || p0 <= 0) return { price: p0, oldPrice: null, pct: 0 };
-    const discounted = Math.round(p0 * (100 - pct));
-    return { price: discounted, oldPrice: p0, pct: pct };
+    const base = Number(price) || 0;
+    if (!pct || base <= 0) return { price: base, oldPrice: null, pct: 0 };
+    const discounted = Math.round(base * (100 - pct));
+    return { price: discounted, oldPrice: base, pct: pct };
   }
 
   function normalizeSizeVariants(p) {
